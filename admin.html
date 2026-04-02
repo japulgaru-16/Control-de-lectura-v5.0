@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Docente v4.0 — Liceo Luis Correa Prieto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── VARIABLES ── */
+:root {
+  --azul:#00447a; --azul2:#003360; --verde:#83b81a; --verde2:#6a9614;
+  --blanco:#fff; --gris:#f4f6f8; --gris2:#e8ecf0; --gris3:#d0d7e0;
+  --texto:#1a2535; --sub:#4a5568; --rojo:#c0392b; --amarillo:#e67e22;
+  --ok:#27ae60; --r:5px; --sw:234px; --sombra:0 2px 10px rgba(0,68,122,.08);
+}
+body.hc {
+  --azul:#000; --verde:#007700; --blanco:#fff;
+  --gris:#fff; --gris2:#ccc; --texto:#000; --sub:#111;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--gris);color:var(--texto);min-height:100vh;}
+
+/* ══ LOGIN ══ */
+.login-page{
+  min-height:100vh; background:var(--azul);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:1rem;
+}
+.login-logos{
+  display:flex; align-items:center; gap:1.2rem;
+  margin-bottom:1.6rem;
+}
+.login-escudo{ height:72px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+.login-divider{ width:1px; height:52px; background:rgba(255,255,255,.3); }
+.login-comeduc{ height:46px; filter:brightness(0) invert(1); }
+.login-brand{ text-align:center; color:#fff; margin-bottom:1.8rem; }
+.login-brand h1{ font-family:'Lora',serif; font-size:1.35rem; }
+.login-brand p { font-size:.78rem; opacity:.6; margin-top:.3rem; }
+.login-brand .line{ width:44px; height:3px; background:var(--verde); margin:.7rem auto 0; }
+.login-box{
+  background:#fff; border-radius:var(--r); padding:2rem;
+  width:100%; max-width:330px; box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+.login-box h2{ font-family:'Lora',serif; font-size:1.15rem; color:var(--azul); margin-bottom:.25rem; }
+.login-box p { font-size:.78rem; color:var(--sub); margin-bottom:1.1rem; }
+
+/* ══ APP ══ */
+.app{ display:none; min-height:100vh; }
+.app.on{ display:flex; }
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sw); min-height:100vh;
+  background:var(--azul); color:#fff;
+  display:flex; flex-direction:column; flex-shrink:0;
+}
+.sb-header{
+  padding:.75rem .9rem .65rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex; align-items:center; gap:.65rem;
+}
+.sb-escudo{ height:44px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.sb-info .sb-nombre{ font-family:'Lora',serif; font-size:.82rem; line-height:1.2; }
+.sb-info .sb-ver   { font-size:.62rem; opacity:.4; margin-top:.1rem; }
+.sb-lbl{
+  font-size:.6rem; text-transform:uppercase; letter-spacing:.1em;
+  opacity:.38; padding:.8rem 1rem .25rem;
+}
+.nav{ flex:1; padding:.25rem 0; }
+.ni{
+  display:flex; align-items:center; gap:.6rem;
+  padding:.62rem 1rem; cursor:pointer; font-size:.84rem; font-weight:500;
+  transition:background .12s; border-left:3px solid transparent;
+}
+.ni:hover { background:rgba(255,255,255,.07); }
+.ni.active{ background:rgba(255,255,255,.14); border-left-color:var(--verde); }
+.ni-icon{ width:1rem; text-align:center; }
+.sb-foot{
+  padding:.75rem 1rem; border-top:1px solid rgba(255,255,255,.08);
+  font-size:.66rem; opacity:.32;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.btn-hc-sb{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+  border-radius:3px; color:#fff; font-size:.62rem; padding:.18rem .45rem;
+  cursor:pointer; font-family:inherit;
+}
+
+/* ── MAIN ── */
+.main{ flex:1; padding:1.7rem 1.9rem; overflow-y:auto; min-width:0; }
+.sec{ display:none; animation:fi .2s ease both; }
+.sec.on{ display:block; }
+@keyframes fi{ from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+.sec-hdr{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:1.3rem; flex-wrap:wrap; gap:.5rem;
+}
+.sec-hdr h2{ font-family:'Lora',serif; font-size:1.4rem; color:var(--azul); }
+.sec-hdr-r{ display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+
+/* ── INPUTS ── */
+label{
+  display:block; font-size:.7rem; font-weight:600;
+  text-transform:uppercase; letter-spacing:.05em;
+  color:var(--sub); margin-bottom:.28rem;
+}
+input[type="text"],input[type="number"],input[type="password"],
+select,textarea{
+  width:100%; padding:.6rem .88rem;
+  border:1.5px solid var(--gris3); border-radius:var(--r);
+  font-family:inherit; font-size:.85rem;
+  background:var(--gris); color:var(--texto); transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--azul); }
+textarea{ resize:vertical; min-height:90px; }
+.fg{ margin-bottom:.82rem; }
+.fr{ display:grid; grid-template-columns:1fr 1fr; gap:.82rem; }
+
+/* ── BOTONES ── */
+.btn{
+  display:inline-flex; align-items:center; gap:.32rem;
+  padding:.55rem 1.1rem; border:none; border-radius:var(--r);
+  font-family:inherit; font-size:.82rem; font-weight:600; cursor:pointer; transition:all .12s;
+}
+.btn-p{ background:var(--azul);    color:#fff; } .btn-p:hover{ background:var(--azul2); }
+.btn-v{ background:var(--verde);   color:#fff; } .btn-v:hover{ background:var(--verde2); }
+.btn-d{ background:var(--rojo);    color:#fff; } .btn-d:hover{ background:#a93226; }
+.btn-b{ background:#2980b9;        color:#fff; } .btn-b:hover{ background:#2471a3; }
+.btn-w{ background:var(--amarillo);color:#fff; }
+.btn-g{
+  background:transparent; color:var(--azul);
+  border:1.5px solid var(--azul);
+}
+.btn-g:hover{ background:var(--gris); }
+.btn-sm{ padding:.3rem .72rem; font-size:.74rem; }
+.btn:disabled{ background:#bbb; cursor:not-allowed; }
+
+/* ── CARDS ── */
+.card{
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:1.25rem; box-shadow:var(--sombra); margin-bottom:.9rem;
+}
+.card-t{
+  font-family:'Lora',serif; font-size:.97rem; color:var(--azul);
+  margin-bottom:.85rem;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem;
+}
+
+/* Stat cards */
+.stats-row{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:.82rem; margin-bottom:1rem;
+}
+.stat-card{
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:.95rem; text-align:center; box-shadow:var(--sombra);
+}
+.stat-n  { font-family:'Lora',serif; font-size:1.85rem; color:var(--azul); line-height:1; }
+.stat-lbl{ font-size:.66rem; color:var(--sub); text-transform:uppercase; margin-top:.18rem; }
+
+/* ── TABLAS ── */
+.tw{ overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; font-size:.81rem; }
+th{
+  background:var(--azul); color:#fff; padding:.5rem .8rem;
+  text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em;
+}
+td{ padding:.58rem .8rem; border-bottom:1px solid var(--gris2); vertical-align:middle; }
+tr:last-child td{ border-bottom:none; }
+tr:hover td{ background:var(--gris); }
+
+/* Toggle activo */
+.tgl{ display:inline-flex; align-items:center; gap:.38rem; cursor:pointer; font-size:.76rem; font-weight:600; }
+.tgl-t{ width:36px; height:20px; background:#ccc; border-radius:10px; position:relative; transition:background .16s; }
+.tgl-t.on{ background:var(--verde); }
+.tgl-k{ position:absolute; top:3px; left:3px; width:14px; height:14px; background:#fff; border-radius:50%; transition:left .16s; }
+.tgl-t.on .tgl-k{ left:19px; }
+
+/* Badges */
+.badge{
+  display:inline-block; padding:.1rem .48rem; border-radius:999px;
+  font-size:.65rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+}
+.badge-ok   { background:#d4efdf; color:#1a6335; }
+.badge-off  { background:#eee;    color:#777; }
+.badge-sk   { background:#eef4fb; color:var(--azul); }
+.badge-simce{ background:#7b241c; color:#fff; }
+.badge-warn { background:#fdebd0; color:#7d3c0a; }
+.badge-alert{ background:#fadbd8; color:#7b241c; }
+
+/* Semáforo */
+.sem-v{ color:var(--ok);      font-weight:700; }
+.sem-a{ color:var(--amarillo);font-weight:700; }
+.sem-r{ color:var(--rojo);    font-weight:700; }
+
+/* ── MODALES ── */
+.overlay{
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.52); z-index:200;
+  align-items:center; justify-content:center; padding:1rem;
+}
+.overlay.open{ display:flex; }
+.modal{
+  background:#fff; border-radius:var(--r);
+  width:100%; max-width:630px; max-height:92vh; overflow-y:auto;
+  padding:1.9rem; box-shadow:0 8px 40px rgba(0,0,0,.2);
+}
+.modal h3{ font-family:'Lora',serif; font-size:1.15rem; color:var(--azul); margin-bottom:.95rem; }
+.modal-ft{ display:flex; gap:.6rem; margin-top:1.1rem; }
+
+/* Mensajes inline */
+.msg{ padding:.5rem .8rem; border-radius:var(--r); font-size:.78rem; margin-top:.55rem; display:none; }
+.msg.ok { background:#d4efdf; color:#1a6335; display:block; }
+.msg.err{ background:#fadbd8; color:#7b241c; display:block; }
+
+/* Lista preguntas */
+.pi{ background:var(--gris); border:1px solid var(--gris2); border-radius:var(--r); padding:.82rem; margin-bottom:.55rem; }
+.pi-hdr{ display:flex; align-items:flex-start; justify-content:space-between; gap:.7rem; }
+.pi-txt{ font-weight:500; font-size:.82rem; }
+.pi-acts{ display:flex; gap:.28rem; flex-shrink:0; }
+
+/* File drop */
+.file-drop{
+  border:2px dashed var(--gris3); border-radius:var(--r);
+  padding:1.3rem; text-align:center; cursor:pointer; transition:border-color .15s;
+}
+.file-drop:hover{ border-color:var(--azul); }
+.file-drop input{ display:none; }
+
+/* Gráficos */
+.chart-wrap   { position:relative; height:280px; margin-top:.7rem; }
+.chart-wrap-sm{ position:relative; height:220px; margin-top:.5rem; }
+
+/* View toggle (gráfico/tabla) */
+.view-tog{
+  display:flex; border:1.5px solid var(--azul);
+  border-radius:var(--r); overflow:hidden;
+}
+.view-tog button{
+  padding:.3rem .85rem; border:none; font-family:inherit;
+  font-size:.75rem; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--azul); transition:all .12s;
+}
+.view-tog button.active{ background:var(--azul); color:#fff; }
+
+/* Prog toggle (curso/estudiante) */
+.prog-tog{
+  display:flex; border:1.5px solid var(--azul);
+  border-radius:var(--r); overflow:hidden;
+}
+.prog-tog button{
+  padding:.36rem .95rem; border:none; font-family:inherit;
+  font-size:.78rem; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--azul); transition:all .12s;
+}
+.prog-tog button.active{ background:var(--azul); color:#fff; }
+
+/* Viz tabs (dentro de progresión) */
+.viz-tabs{
+  display:flex; gap:0; border-bottom:2px solid var(--gris2);
+  margin-bottom:.9rem; flex-wrap:wrap;
+}
+.viz-tab{
+  padding:.42rem 1rem; border:none; font-family:inherit;
+  font-size:.79rem; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--sub);
+  border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .12s;
+}
+.viz-tab.active{ color:var(--azul); border-bottom-color:var(--azul); }
+
+/* Heatmap */
+.heatmap-wrap{ overflow-x:auto; margin-top:.5rem; }
+.heatmap table{ border-collapse:separate; border-spacing:3px; }
+.heatmap th{ background:var(--azul); font-size:.62rem; padding:.28rem .48rem; border-radius:3px; }
+.heatmap td{
+  min-width:70px; height:36px; border-radius:3px;
+  text-align:center; font-size:.7rem; font-weight:600; vertical-align:middle;
+}
+.hm-v  { background:#d4efdf; color:#1a6335; }
+.hm-a  { background:#fdebd0; color:#7d3c0a; }
+.hm-r  { background:#fadbd8; color:#7b241c; }
+.hm-nil{ background:var(--gris2); color:var(--sub); }
+
+/* Boletas */
+.boleta-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:.9rem; }
+.boleta-card{
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:1rem; box-shadow:var(--sombra);
+}
+.boleta-nombre{ font-family:'Lora',serif; font-size:.9rem; color:var(--azul); margin-bottom:.5rem; }
+.boleta-hab{
+  display:flex; justify-content:space-between;
+  font-size:.73rem; padding:.2rem 0; border-bottom:1px solid var(--gris2);
+}
+.boleta-hab:last-child{ border-bottom:none; }
+.boleta-global{ margin-top:.5rem; text-align:center; font-family:'Lora',serif; font-size:1.3rem; }
+
+/* Ficha alumno */
+.alumno-ficha{ background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r); padding:1.1rem; }
+.alumno-hdr{
+  display:flex; align-items:center; gap:.85rem;
+  margin-bottom:.9rem; padding-bottom:.85rem; border-bottom:1px solid var(--gris2);
+}
+.alumno-av{
+  width:42px; height:42px; background:var(--azul); color:#fff;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Lora',serif; font-size:1rem; flex-shrink:0;
+}
+.alumno-inf h3{ font-family:'Lora',serif; font-size:.97rem; color:var(--azul); }
+.alumno-inf p { font-size:.76rem; color:var(--sub); }
+.hab-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:.65rem; margin-top:.85rem; }
+.hab-card{
+  background:var(--gris); border:1px solid var(--gris2);
+  border-radius:var(--r); padding:.75rem; border-left:4px solid var(--azul);
+}
+.hab-card.sem-v{ border-left-color:var(--ok); }
+.hab-card.sem-a{ border-left-color:var(--amarillo); }
+.hab-card.sem-r{ border-left-color:var(--rojo); }
+.hab-name{ font-size:.66rem; font-weight:600; color:var(--sub); text-transform:uppercase; letter-spacing:.04em; margin-bottom:.3rem; }
+.hab-pct { font-family:'Lora',serif; font-size:1.45rem; line-height:1; }
+.hab-trend{ font-size:.7rem; margin-top:.18rem; }
+.trend-u{ color:var(--ok); } .trend-d{ color:var(--rojo); } .trend-e{ color:var(--sub); }
+
+/* Banco */
+.banco-item{
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:.85rem; display:flex; align-items:flex-start; gap:.85rem;
+  margin-bottom:.5rem; transition:box-shadow .15s;
+}
+.banco-item:hover{ box-shadow:var(--sombra); }
+.banco-stripe{ width:4px; border-radius:2px; flex-shrink:0; align-self:stretch; }
+.banco-body{ flex:1; }
+.banco-preg{ font-size:.85rem; font-weight:500; margin-bottom:.3rem; }
+.banco-meta{ font-size:.72rem; color:var(--sub); display:flex; gap:.3rem; flex-wrap:wrap; align-items:center; }
+.banco-pct-bar{ height:5px; background:var(--gris2); border-radius:2px; overflow:hidden; width:70px; margin-top:.3rem; }
+.banco-pct-fill{ height:100%; border-radius:2px; }
+.banco-acts{ display:flex; flex-direction:column; gap:.25rem; flex-shrink:0; }
+
+/* Expandible estudiantes */
+.curso-row{ cursor:pointer; }
+.curso-row:hover td{ background:var(--gris) !important; }
+.est-sub{ display:none; background:#fafbfc; }
+.est-sub.open{ display:table-row-group; }
+.est-sub td{ padding:.42rem .8rem .42rem 2.2rem; font-size:.78rem; }
+
+/* Rank bar */
+.rank-item{
+  display:flex; align-items:center; gap:.75rem;
+  padding:.45rem 0; border-bottom:1px solid var(--gris2); font-size:.8rem;
+}
+.rank-item:last-child{ border-bottom:none; }
+.rank-bar-w{ flex:1; }
+.rank-bar{ height:6px; background:var(--gris2); border-radius:3px; overflow:hidden; }
+.rank-bar-f{ height:100%; background:var(--azul); border-radius:3px; transition:width .4s; }
+
+/* Alerta */
+.alert-item{
+  display:flex; align-items:center; gap:.65rem;
+  padding:.5rem .8rem; border-left:3px solid var(--rojo);
+  background:#fff5f5; border-radius:0 var(--r) var(--r) 0; margin-bottom:.35rem;
+  font-size:.8rem;
+}
+
+/* Meta configurable */
+.meta-row{
+  display:flex; align-items:center; gap:.55rem;
+  margin-bottom:.75rem; flex-wrap:wrap;
+}
+.meta-row label{ margin:0; white-space:nowrap; }
+.meta-row input{ width:65px; text-align:center; }
+
+/* Imagen preview */
+.img-prev{
+  max-width:100%; max-height:150px; object-fit:contain;
+  border-radius:var(--r); margin-top:.4rem;
+  border:1px solid var(--gris2); display:none;
+}
+
+/* SIMCE niveles */
+.simce-nivel{ display:inline-block; padding:.2rem .7rem; border-radius:3px; font-size:.72rem; font-weight:700; }
+.nivel-inicial  { background:#fadbd8; color:#7b241c; }
+.nivel-elemental{ background:#fdebd0; color:#7d3c0a; }
+.nivel-adecuado { background:#d4efdf; color:#1a6335; }
+.nivel-destacado{ background:#d4e6f1; color:#154360; }
+
+/* Loading global */
+.gl-load{
+  display:none; position:fixed; inset:0;
+  background:rgba(255,255,255,.82); z-index:300;
+  align-items:center; justify-content:center; flex-direction:column; gap:.7rem;
+}
+.gl-load.on{ display:flex; }
+.spin-big{
+  width:36px; height:36px; border:4px solid var(--gris2);
+  border-top-color:var(--azul); border-radius:50%; animation:rot .7s linear infinite;
+}
+@keyframes rot{ to{transform:rotate(360deg)} }
+.gl-txt{ font-size:.82rem; color:var(--sub); }
+.loading-inline{ text-align:center; padding:1.8rem; color:var(--sub); font-size:.86rem; }
+</style>
+</head>
+<body>
+
+<!-- Loading global -->
+<div class="gl-load" id="gl-load">
+  <div class="spin-big"></div>
+  <div class="gl-txt" id="gl-txt">Cargando&#8230;</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════ -->
+<div class="login-page" id="login-page">
+
+  <!-- Logos en login -->
+  <div class="login-logos">
+    <svg class="login-escudo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190">
+      <defs>
+        <linearGradient id="eg2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#c8cfe0"/>
+          <stop offset="100%" stop-color="#b0bbd4"/>
+        </linearGradient>
+      </defs>
+      <path d="M80,5 L148,28 L148,110 Q148,168 80,185 Q12,168 12,110 L12,28 Z" fill="url(#eg2)" stroke="#8a97b8" stroke-width="2.5"/>
+      <path d="M80,12 L141,33 L141,110 Q141,161 80,177 Q19,161 19,110 L19,33 Z" fill="none" stroke="#9aa5c0" stroke-width="1.2"/>
+      <path d="M80,12 L141,33 L141,48 Q110,38 80,36 Q50,38 19,48 L19,33 Z" fill="#233b75"/>
+      <text x="80" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="bold" fill="#fff" letter-spacing="1.8">LUIS CORREA PRIETO</text>
+      <path d="M80,177 Q19,161 19,148 L19,138 Q50,148 80,149 Q110,148 141,138 L141,148 Q141,161 80,177 Z" fill="#233b75"/>
+      <text x="80" y="162" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#fff" letter-spacing="2.5">COMEDUC</text>
+      <path d="M46,72 Q32,58 28,45 Q36,55 44,60 Q34,50 40,40 Q48,54 52,65 Z" fill="#233b75" opacity=".85"/>
+      <path d="M114,72 Q128,58 132,45 Q124,55 116,60 Q126,50 120,40 Q112,54 108,65 Z" fill="#233b75" opacity=".85"/>
+      <text x="62" y="135" font-family="Georgia,serif" font-size="75" font-weight="bold" fill="rgba(35,59,117,0.18)">L</text>
+      <text x="72" y="120" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="#233b75" opacity=".55">C</text>
+      <text x="88" y="130" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#233b75" opacity=".7">P</text>
+      <rect x="78.5" y="125" width="3" height="18" rx="1.5" fill="#233b75"/>
+      <path d="M75,130 Q72,133 75,136 Q78,139 75,142" fill="none" stroke="#233b75" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M85,130 Q88,133 85,136 Q82,139 85,142" fill="none" stroke="#233b75" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="78.5" y="143" width="3" height="8" rx="1" fill="#233b75"/>
+      <rect x="75" y="146" width="10" height="2.5" rx="1" fill="#233b75"/>
+    </svg>
+    <div class="login-divider"></div>
+    <svg class="login-comeduc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80">
+      <text x="0" y="22" font-family="'Source Sans 3',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#1a3a6b">Fundaci&#xF3;n</text>
+      <text x="0" y="44" font-family="'Source Sans 3',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#1a3a6b">Educacional</text>
+      <text x="0" y="66" font-family="'Source Sans 3',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#1a3a6b">Comeduc</text>
+      <rect x="0" y="74" width="36" height="3.5" rx="1.5" fill="#83b81a"/>
+      <rect x="174" y="4"  width="14" height="32" rx="2" fill="#83b81a"/>
+      <rect x="192" y="4"  width="14" height="32" rx="2" fill="#1a3a6b"/>
+      <path d="M165,40 L193,40 L193,56 Z" fill="#1a3a6b"/>
+      <path d="M155,44 L155,72 L178,72 Z" fill="#2e6db4" opacity=".85"/>
+      <path d="M180,52 L200,52 L200,70 L180,70 Z" fill="#1a3a6b" opacity=".6"/>
+    </svg>
+  </div>
+
+  <div class="login-brand">
+    <h1>Liceo Comercial Luis Correa Prieto</h1>
+    <p>Fundaci&#xF3;n Educacional Comeduc &middot; Panel Docente v4.0</p>
+    <div class="line"></div>
+  </div>
+
+  <div class="login-box">
+    <h2>&#128274; Acceso docente</h2>
+    <p>Ingresa tu contrase&#241;a para continuar</p>
+    <div class="fg">
+      <label>Contrase&#241;a</label>
+      <input type="password" id="inp-pass" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="msg" id="login-msg"></div>
+    <button class="btn btn-p" onclick="doLogin()" style="width:100%;padding:.72rem;margin-top:.4rem">
+      Ingresar &#8594;
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP
+══════════════════════════════════════════ -->
+<div class="app" id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <!-- Escudo mini en sidebar -->
+      <svg class="sb-escudo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190">
+        <path d="M80,5 L148,28 L148,110 Q148,168 80,185 Q12,168 12,110 L12,28 Z" fill="#b0bbd4" stroke="#8a97b8" stroke-width="2"/>
+        <path d="M80,12 L141,33 L141,48 Q110,38 80,36 Q50,38 19,48 L19,33 Z" fill="rgba(255,255,255,.9)"/>
+        <text x="80" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#233b75" letter-spacing="1">LUIS CORREA</text>
+        <path d="M80,177 Q19,161 19,148 L19,138 Q50,148 80,149 Q110,148 141,138 L141,148 Q141,161 80,177 Z" fill="rgba(255,255,255,.9)"/>
+        <text x="80" y="161" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="bold" fill="#233b75" letter-spacing="1.5">COMEDUC</text>
+        <text x="70" y="125" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="rgba(255,255,255,0.3)">L</text>
+        <text x="76" y="118" font-family="Georgia,serif" font-size="32" font-weight="bold" fill="rgba(255,255,255,.6)">C</text>
+        <text x="90" y="127" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="rgba(255,255,255,.7)">P</text>
+      </svg>
+      <div class="sb-info">
+        <div class="sb-nombre">Luis Correa Prieto</div>
+        <div class="sb-ver">Panel Docente v4.0</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="sb-lbl">Principal</div>
+      <div class="ni active" data-sec="dashboard"><span class="ni-icon">&#127968;</span> Dashboard</div>
+      <div class="sb-lbl">Configuraci&#243;n</div>
+      <div class="ni" data-sec="cursos">    <span class="ni-icon">&#127979;</span> Cursos</div>
+      <div class="ni" data-sec="controles"> <span class="ni-icon">&#128203;</span> Controles</div>
+      <div class="ni" data-sec="preguntas"> <span class="ni-icon">&#10067;</span>  Preguntas</div>
+      <div class="ni" data-sec="banco">     <span class="ni-icon">&#127968;</span> Banco</div>
+      <div class="ni" data-sec="biblioteca"><span class="ni-icon">&#128218;</span> Biblioteca</div>
+      <div class="sb-lbl">An&#225;lisis</div>
+      <div class="ni" data-sec="resultados"> <span class="ni-icon">&#128202;</span> Resultados</div>
+      <div class="ni" data-sec="progresion"> <span class="ni-icon">&#128200;</span> Progresi&#243;n</div>
+    </nav>
+
+    <div class="sb-foot">
+      <span>Comeduc 2025</span>
+      <button class="btn-hc-sb" onclick="toggleHC()">&#9680; HC</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- ════ DASHBOARD ════ -->
+    <section class="sec on" id="sec-dashboard">
+      <div class="sec-hdr">
+        <h2>&#127968; Dashboard</h2>
+        <button class="btn btn-g btn-sm" onclick="cargarDashboard()">&#8635; Actualizar</button>
+      </div>
+      <div class="stats-row" id="dash-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.9rem">
+        <div class="card">
+          <div class="card-t">&#9889; Activos ahora</div>
+          <div id="dash-activos"><div class="loading-inline">&#8230;</div></div>
+        </div>
+        <div class="card">
+          <div class="card-t">&#128336; &#218;ltimas 24h</div>
+          <div id="dash-reciente" style="max-height:200px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t">&#128218; Resumen por curso</div>
+        <div class="tw"><table>
+          <thead><tr>
+            <th>Curso</th><th>Controles</th><th>Estudiantes</th><th>Global</th>
+            <th>Comprensi&#243;n</th><th>Localizar</th><th>Inferir</th><th>Reflexionar</th>
+          </tr></thead>
+          <tbody id="tb-resumen"></tbody>
+        </table></div>
+      </div>
+      <div class="card" id="dash-alertas-card" style="display:none">
+        <div class="card-t">&#9888;&#65039; Alertas</div>
+        <div id="dash-alertas"></div>
+      </div>
+    </section>
+
+    <!-- ════ CURSOS ════ -->
+    <section class="sec" id="sec-cursos">
+      <div class="sec-hdr">
+        <h2>&#127979; Cursos y Estudiantes</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="refrescar()">&#8635; Actualizar</button>
+          <button class="btn btn-v btn-sm" onclick="abrirAgregarEst()">+ Agregar alumno</button>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:.78rem;color:var(--sub);margin-bottom:.8rem">
+          Haz clic en un curso para ver y gestionar sus estudiantes.
+          Los estudiantes marcados con &#128100; se registraron autom&#225;ticamente al rendir un control.
+        </p>
+        <div class="tw"><table>
+          <thead><tr><th>Curso</th><th>Controles activos</th><th>Estudiantes</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-cursos"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ════ CONTROLES ════ -->
+    <section class="sec" id="sec-controles">
+      <div class="sec-hdr">
+        <h2>&#128203; Controles</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="refrescar()">&#8635; Actualizar</button>
+          <button class="btn btn-p" onclick="abrirModalCtrl()">+ Nuevo control</button>
+        </div>
+      </div>
+      <div class="card"><div class="tw"><table>
+        <thead><tr>
+          <th>Nombre</th><th>Tipo</th><th>Cursos</th><th>Tiempo</th>
+          <th>Preguntas</th><th>Aleat.</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tb-controles"></tbody>
+      </table></div></div>
+    </section>
+
+    <!-- ════ PREGUNTAS ════ -->
+    <section class="sec" id="sec-preguntas">
+      <div class="sec-hdr"><h2>&#10067; Preguntas</h2></div>
+      <div class="card">
+        <div class="fg" style="margin:0">
+          <label>Selecciona un control</label>
+          <select id="sel-ctrl-preg" onchange="verPreguntas()">
+            <option value="">&#8212; Elige &#8212;</option>
+          </select>
+        </div>
+      </div>
+      <div id="area-pregs" style="display:none">
+        <div style="display:flex;gap:.55rem;margin-bottom:.9rem;flex-wrap:wrap">
+          <button class="btn btn-p" onclick="abrirModalPreg()">+ Nueva pregunta</button>
+          <button class="btn btn-b" onclick="irAlBanco()">&#127968; Buscar en banco</button>
+          <button class="btn btn-b" onclick="abrirModalImport()">&#11014; Importar CSV</button>
+        </div>
+        <div id="lista-pregs"></div>
+      </div>
+    </section>
+
+    <!-- ════ BANCO ════ -->
+    <section class="sec" id="sec-banco">
+      <div class="sec-hdr">
+        <h2>&#127968; Banco de Preguntas</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarBanco()">&#8635; Actualizar</button>
+          <button class="btn btn-p" onclick="abrirModalNuevaBanco()">+ Nueva pregunta</button>
+        </div>
+      </div>
+      <!-- Filtros -->
+      <div class="card" style="padding:.85rem 1rem;margin-bottom:.9rem">
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:160px"><label>Buscar</label>
+            <input type="text" id="banco-search" placeholder="Texto de la pregunta&#8230;" oninput="filtrarBanco()">
+          </div>
+          <div><label>Habilidad</label>
+            <select id="banco-hab" onchange="filtrarBanco()">
+              <option value="">Todas</option>
+              <option>Comprensi&#243;n global</option>
+              <option>Localizar informaci&#243;n expl&#237;cita</option>
+              <option>Inferir e interpretar informaci&#243;n impl&#237;cita</option>
+              <option>Reflexionar sobre el contenido y forma del texto</option>
+            </select>
+          </div>
+          <div><label>Dificultad</label>
+            <select id="banco-dif" onchange="filtrarBanco()">
+              <option value="">Todas</option>
+              <option>B&#225;sico</option><option>Intermedio</option><option>Avanzado</option>
+            </select>
+          </div>
+          <div><label>Tipo</label>
+            <select id="banco-tipo" onchange="filtrarBanco()">
+              <option value="">Todos</option>
+              <option value="alternativa">Alternativa</option>
+              <option value="verdadero_falso">V/F</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:var(--sub);margin-bottom:.6rem" id="banco-count"></div>
+      <!-- Botón volver a preguntas (solo visible desde preguntas) -->
+      <div id="banco-volver-wrap" style="display:none;margin-bottom:.75rem">
+        <button class="btn btn-g btn-sm" onclick="volverDesBanco()">
+          &#8592; Volver a preguntas del control
+        </button>
+        <span style="font-size:.78rem;color:var(--sub);margin-left:.6rem" id="banco-ctrl-hint"></span>
+      </div>
+      <div id="banco-grid"></div>
+      <p id="banco-empty" style="color:var(--sub);font-size:.86rem;display:none">
+        Sin preguntas en el banco. Cr&#233;alas aqu&#237; o m&#225;rcalas al guardar preguntas en un control.
+      </p>
+    </section>
+
+    <!-- ════ BIBLIOTECA ════ -->
+    <section class="sec" id="sec-biblioteca">
+      <div class="sec-hdr">
+        <h2>&#128218; Biblioteca de Textos</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarBiblioteca()">&#8635; Actualizar</button>
+          <button class="btn btn-w btn-sm" onclick="abrirModalGeneros()">&#9881; G&#233;neros</button>
+        </div>
+      </div>
+      <div class="card" style="padding:.85rem 1rem;margin-bottom:.9rem">
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:160px"><label>Buscar</label>
+            <input type="text" id="bib-search" placeholder="T&#237;tulo, autor&#8230;" oninput="filtrarBib()">
+          </div>
+          <div><label>G&#233;nero</label>
+            <select id="bib-genero" onchange="filtrarBib()"><option value="">Todos</option></select>
+          </div>
+          <div><label>Dificultad</label>
+            <select id="bib-dificultad" onchange="filtrarBib()">
+              <option value="">Todas</option>
+              <option>B&#225;sico</option><option>Intermedio</option><option>Avanzado</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.9rem" id="bib-grid"></div>
+      <p id="bib-empty" style="color:var(--sub);font-size:.86rem;display:none">
+        Sin textos. Se agregan autom&#225;ticamente al crear un control con texto de lectura.
+      </p>
+    </section>
+
+    <!-- ════ RESULTADOS ════ -->
+    <section class="sec" id="sec-resultados">
+      <div class="sec-hdr">
+        <h2>&#128202; Resultados</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarResultados()">&#8635; Actualizar</button>
+          <button class="btn btn-v btn-sm" onclick="exportarExcel()">&#11015; Excel</button>
+        </div>
+      </div>
+      <div class="card" style="padding:.85rem 1rem">
+        <div class="fr">
+          <div class="fg" style="margin:0"><label>Control</label>
+            <select id="sel-ctrl-res" onchange="cargarResultados()">
+              <option value="">&#8212; Todos &#8212;</option>
+            </select>
+          </div>
+          <div class="fg" style="margin:0"><label>Curso</label>
+            <select id="sel-curso-res" onchange="cargarResultados()">
+              <option value="">&#8212; Todos &#8212;</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:.55rem"><label>Tipo de control</label>
+          <select id="sel-tipo-res" onchange="cargarResultados()">
+            <option value="">Todos</option>
+            <option value="lectura">Control de lectura</option>
+            <option value="simce">Formato SIMCE</option>
+          </select>
+        </div>
+      </div>
+      <div id="res-area"></div>
+      <p id="res-empty" style="color:var(--sub);font-size:.86rem">
+        Selecciona un filtro para ver resultados.
+      </p>
+    </section>
+
+    <!-- ════ PROGRESIÓN ════ -->
+    <section class="sec" id="sec-progresion">
+      <div class="sec-hdr">
+        <h2>&#128200; Progresi&#243;n y Visualizaciones</h2>
+        <button class="btn btn-g btn-sm" onclick="cargarProgresion()">&#8635; Actualizar</button>
+      </div>
+
+      <!-- Controles de filtro -->
+      <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.9rem;flex-wrap:wrap">
+        <div class="prog-tog">
+          <button class="active" id="tog-curso" onclick="toggleProg('curso')">Por curso</button>
+          <button id="tog-est"   onclick="toggleProg('est')">Por estudiante</button>
+        </div>
+        <select id="sel-curso-prog" onchange="onCursoProgChange()" style="width:190px;margin:0">
+          <option value="">&#8212; Curso &#8212;</option>
+        </select>
+        <select id="sel-est-prog" onchange="cargarProgresion()" style="width:215px;margin:0;display:none">
+          <option value="">&#8212; Estudiante &#8212;</option>
+        </select>
+        <div><label style="display:inline;margin-right:.4rem">Tipo:</label>
+          <select id="sel-tipo-prog" onchange="cargarProgresion()" style="width:145px;margin:0">
+            <option value="">Todos</option>
+            <option value="lectura">Lectura</option>
+            <option value="simce">SIMCE</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Meta configurable -->
+      <div class="meta-row">
+        <label>Meta de logro (%):</label>
+        <input type="number" id="meta-pct" value="60" min="0" max="100" onchange="rehacerGraficos()">
+        <span style="font-size:.75rem;color:var(--sub)">
+          Se muestra como l&#237;nea de referencia en los gr&#225;ficos
+        </span>
+      </div>
+
+      <!-- VISTA CURSO -->
+      <div id="vista-curso">
+        <div class="card">
+          <div class="card-t">
+            <span>Evoluci&#243;n del curso</span>
+            <div class="view-tog" id="tog-vcurso">
+              <button class="active" onclick="setVCurso('linea',this)">L&#237;neas</button>
+              <button onclick="setVCurso('radar',this)">Radar</button>
+              <button onclick="setVCurso('calor',this)">Calor</button>
+              <button onclick="setVCurso('boleta',this)">Boleta</button>
+              <button onclick="setVCurso('tabla',this)">Tabla</button>
+            </div>
+          </div>
+          <div id="vc-linea"><div class="chart-wrap"><canvas id="chart-curso"></canvas></div></div>
+          <div id="vc-radar"  style="display:none"><div class="chart-wrap-sm"><canvas id="chart-radar-curso"></canvas></div></div>
+          <div id="vc-calor"  style="display:none"><div class="heatmap-wrap" id="heatmap-curso"></div></div>
+          <div id="vc-boleta" style="display:none"><div class="boleta-grid" id="boleta-curso"></div></div>
+          <div id="vc-tabla"  style="display:none"></div>
+        </div>
+        <div class="card">
+          <div class="card-t">Participaci&#243;n por control</div>
+          <div id="participacion-curso"></div>
+        </div>
+      </div>
+
+      <!-- VISTA ESTUDIANTE -->
+      <div id="vista-est" style="display:none">
+        <div id="ficha-alumno"></div>
+        <div class="card" style="margin-top:.85rem">
+          <div class="card-t">
+            <span>Evoluci&#243;n individual vs. promedio del curso</span>
+            <div class="view-tog" id="tog-vest">
+              <button class="active" onclick="setVEst('linea',this)">L&#237;neas</button>
+              <button onclick="setVEst('radar',this)">Radar</button>
+              <button onclick="setVEst('tabla',this)">Tabla</button>
+            </div>
+          </div>
+          <div id="ve-linea"><div class="chart-wrap"><canvas id="chart-est"></canvas></div></div>
+          <div id="ve-radar" style="display:none"><div class="chart-wrap-sm"><canvas id="chart-radar-est"></canvas></div></div>
+          <div id="ve-tabla" style="display:none"></div>
+        </div>
+        <div class="card" style="margin-top:.85rem">
+          <div class="card-t">Sem&#225;foro de habilidades &#8212; &#250;ltimo control</div>
+          <div class="hab-grid" id="hab-grid-est"></div>
+        </div>
+        <div class="card" style="margin-top:.85rem">
+          <div class="card-t">Detalle por habilidad en el tiempo</div>
+          <div id="detalle-habs-est"></div>
+        </div>
+      </div>
+
+      <p id="prog-empty" style="color:var(--sub);font-size:.86rem;margin-top:.85rem">
+        Selecciona un curso para ver la progresi&#243;n.
+      </p>
+    </section>
+
+  </main>
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════
+     MODALES
+══════════════════════════════════════════ -->
+
+<!-- Estudiante editar -->
+<div class="overlay" id="modal-est">
+  <div class="modal">
+    <h3 id="me-t">Editar estudiante</h3>
+    <input type="hidden" id="me-id">
+    <input type="hidden" id="me-orig-n">
+    <input type="hidden" id="me-orig-a">
+    <input type="hidden" id="me-orig-c">
+    <div class="fr">
+      <div class="fg"><label>Nombre</label><input type="text" id="me-nombre"></div>
+      <div class="fg"><label>Apellido</label><input type="text" id="me-apellido"></div>
+    </div>
+    <div class="fg"><label>Curso</label><select id="me-curso"></select></div>
+    <div style="display:flex;align-items:center;gap:.45rem;margin-top:.4rem">
+      <input type="checkbox" id="me-propagar" checked>
+      <label for="me-propagar" style="text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:400;margin-bottom:0">
+        Propagar cambios a todas las respuestas hist&#243;ricas
+      </label>
+    </div>
+    <div class="msg" id="me-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-est')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarEstudiante()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Estudiante nuevo / ausencia -->
+<div class="overlay" id="modal-est-nuevo">
+  <div class="modal">
+    <h3>Agregar alumno / Registrar ausencia</h3>
+    <div class="fr">
+      <div class="fg"><label>Nombre</label><input type="text" id="men-nombre"></div>
+      <div class="fg"><label>Apellido</label><input type="text" id="men-apellido"></div>
+    </div>
+    <div class="fg"><label>Curso</label><select id="men-curso"></select></div>
+    <div class="fg"><label>Control (para registrar ausencia)</label>
+      <select id="men-ctrl"><option value="">&#8212; Ninguno &#8212;</option></select>
+    </div>
+    <div class="msg" id="men-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-est-nuevo')">Cancelar</button>
+      <button class="btn btn-p" onclick="agregarEstudianteManual()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Control -->
+<div class="overlay" id="modal-ctrl">
+  <div class="modal">
+    <h3 id="mct-t">Nuevo control</h3>
+    <input type="hidden" id="mct-id">
+    <div class="fr">
+      <div class="fg"><label>Nombre</label>
+        <input type="text" id="mct-nombre" placeholder="Ej: Control N&#176;1 &#8212; La Odisea">
+      </div>
+      <div class="fg"><label>Tipo</label>
+        <select id="mct-tipo">
+          <option value="lectura">Control de Lectura</option>
+          <option value="simce">Formato SIMCE</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Cursos que rinden este control</label>
+      <select id="mct-cursos" multiple size="5" style="min-height:100px"></select>
+      <small style="font-size:.68rem;color:var(--sub)">Ctrl/Cmd para seleccionar varios</small>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Tiempo (minutos)</label>
+        <input type="number" id="mct-tiempo" value="15" min="1" max="180">
+      </div>
+      <div class="fg"><label>Al acabar el tiempo</label>
+        <select id="mct-forzar">
+          <option value="true">Enviar autom&#225;ticamente</option>
+          <option value="false">Ofrecer 5 min extra</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Umbral alerta pesta&#241;a (cambios)</label>
+        <input type="number" id="mct-umbral" value="2" min="1" max="20">
+      </div>
+    </div>
+    <!-- Aleatorización OPCIONAL -->
+    <div style="background:var(--gris);border:1px solid var(--gris2);border-radius:var(--r);padding:.75rem .9rem;margin-bottom:.82rem">
+      <div style="font-size:.75rem;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">
+        Opciones de aleatorizaci&#243;n
+      </div>
+      <div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.4rem">
+        <input type="checkbox" id="mct-aleat-pregs">
+        <label for="mct-aleat-pregs" style="text-transform:none;letter-spacing:0;font-size:.83rem;font-weight:400;margin-bottom:0;color:var(--texto)">
+          Aleatorizar el <strong>orden de las preguntas</strong> para cada estudiante
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:.45rem">
+        <input type="checkbox" id="mct-aleat-ops">
+        <label for="mct-aleat-ops" style="text-transform:none;letter-spacing:0;font-size:.83rem;font-weight:400;margin-bottom:0;color:var(--texto)">
+          Aleatorizar el <strong>orden de las alternativas</strong> A-D por estudiante
+        </label>
+      </div>
+    </div>
+    <div class="fg"><label>T&#237;tulo del texto de lectura</label>
+      <input type="text" id="mct-titulo" placeholder="Ej: &#171;El principito&#187; &#8212; Antoine de Saint-Exup&#233;ry">
+    </div>
+    <div class="fg"><label>Texto de lectura</label>
+      <textarea id="mct-texto" rows="7" placeholder="Pega aqu&#237; el fragmento o texto completo&#8230;"></textarea>
+    </div>
+    <div class="fg">
+      <label>Imagen de portada (opcional, m&#225;x. &#126;500 KB)</label>
+      <input type="file" id="mct-img-file" accept="image/*" onchange="previewImg(this)"
+             style="background:#fff;padding:.38rem;font-size:.82rem">
+      <img class="img-prev" id="mct-img-prev" alt="Vista previa">
+      <input type="hidden" id="mct-img-b64">
+      <small style="font-size:.68rem;color:var(--sub)">
+        El estudiante puede mostrarla u ocultarla durante el control.
+      </small>
+    </div>
+    <div class="msg" id="mct-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-ctrl')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarCtrl()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pregunta -->
+<div class="overlay" id="modal-preg">
+  <div class="modal">
+    <h3 id="mp-t">Nueva pregunta</h3>
+    <input type="hidden" id="mp-id">
+    <div class="fr">
+      <div class="fg"><label>Tipo</label>
+        <select id="mp-tipo" onchange="updFormPreg()">
+          <option value="alternativa">Alternativas (A&#8211;D)</option>
+          <option value="verdadero_falso">Verdadero / Falso</option>
+        </select>
+      </div>
+      <div class="fg"><label>Habilidad</label>
+        <select id="mp-hab">
+          <option>Comprensi&#243;n global</option>
+          <option>Localizar informaci&#243;n expl&#237;cita</option>
+          <option>Inferir e interpretar informaci&#243;n impl&#237;cita</option>
+          <option>Reflexionar sobre el contenido y forma del texto</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Dificultad</label>
+        <select id="mp-dif"><option>B&#225;sico</option><option selected>Intermedio</option><option>Avanzado</option></select>
+      </div>
+      <div class="fg"><label>Etiquetas</label>
+        <input type="text" id="mp-etiquetas" placeholder="Ej: poes&#237;a, met&#225;fora">
+      </div>
+    </div>
+    <div class="fg"><label>Enunciado</label>
+      <textarea id="mp-texto" rows="3" placeholder="Escribe el enunciado&#8230;"></textarea>
+    </div>
+    <div id="fp-alt">
+      <div class="fr">
+        <div class="fg"><label>Opci&#243;n A</label><input type="text" id="mp-opA"></div>
+        <div class="fg"><label>Opci&#243;n B</label><input type="text" id="mp-opB"></div>
+        <div class="fg"><label>Opci&#243;n C</label><input type="text" id="mp-opC"></div>
+        <div class="fg"><label>Opci&#243;n D</label><input type="text" id="mp-opD"></div>
+      </div>
+      <div class="fg"><label>Respuesta correcta</label>
+        <select id="mp-calt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      </div>
+    </div>
+    <div id="fp-vf" style="display:none">
+      <div class="fg"><label>Respuesta correcta</label>
+        <select id="mp-cvf"><option value="V">Verdadero</option><option value="F">Falso</option></select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.45rem;margin-top:.4rem">
+      <input type="checkbox" id="mp-banco">
+      <label for="mp-banco" style="text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:400;margin-bottom:0">
+        Guardar tambi&#233;n en el banco de preguntas
+      </label>
+    </div>
+    <div class="msg" id="mp-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-preg')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarPreg()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Banco — nueva/editar pregunta -->
+<div class="overlay" id="modal-banco-preg">
+  <div class="modal">
+    <h3 id="mbp-t">Nueva pregunta al banco</h3>
+    <input type="hidden" id="mbp-id">
+    <div class="fr">
+      <div class="fg"><label>Tipo</label>
+        <select id="mbp-tipo" onchange="updFormBanco()">
+          <option value="alternativa">Alternativas (A&#8211;D)</option>
+          <option value="verdadero_falso">Verdadero / Falso</option>
+        </select>
+      </div>
+      <div class="fg"><label>Habilidad</label>
+        <select id="mbp-hab">
+          <option>Comprensi&#243;n global</option>
+          <option>Localizar informaci&#243;n expl&#237;cita</option>
+          <option>Inferir e interpretar informaci&#243;n impl&#237;cita</option>
+          <option>Reflexionar sobre el contenido y forma del texto</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Dificultad</label>
+        <select id="mbp-dif"><option>B&#225;sico</option><option selected>Intermedio</option><option>Avanzado</option></select>
+      </div>
+      <div class="fg"><label>Tipo de texto</label>
+        <input type="text" id="mbp-tipo-txt" placeholder="Ej: narrativo, po&#233;tico">
+      </div>
+    </div>
+    <div class="fg"><label>Etiquetas (separadas por coma)</label>
+      <input type="text" id="mbp-etiquetas" placeholder="Ej: comprensi&#243;n, inferencia">
+    </div>
+    <div class="fg"><label>Enunciado</label>
+      <textarea id="mbp-texto" rows="3"></textarea>
+    </div>
+    <div id="fbp-alt">
+      <div class="fr">
+        <div class="fg"><label>A</label><input type="text" id="mbp-opA"></div>
+        <div class="fg"><label>B</label><input type="text" id="mbp-opB"></div>
+        <div class="fg"><label>C</label><input type="text" id="mbp-opC"></div>
+        <div class="fg"><label>D</label><input type="text" id="mbp-opD"></div>
+      </div>
+      <div class="fg"><label>Correcta</label>
+        <select id="mbp-calt"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      </div>
+    </div>
+    <div id="fbp-vf" style="display:none">
+      <div class="fg"><label>Correcta</label>
+        <select id="mbp-cvf"><option value="V">Verdadero</option><option value="F">Falso</option></select>
+      </div>
+    </div>
+    <div class="msg" id="mbp-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-banco-preg')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarEnBanco()">Guardar en banco</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import CSV -->
+<div class="overlay" id="modal-import">
+  <div class="modal">
+    <h3>&#11014; Importar preguntas desde CSV</h3>
+    <button class="btn btn-g" onclick="dlPlantilla()" style="margin-bottom:.85rem">
+      &#11015; Descargar plantilla
+    </button>
+    <div class="file-drop" onclick="document.getElementById('f-csv').click()">
+      <input type="file" id="f-csv" accept=".csv" onchange="parsearCSV(this)">
+      <div style="font-size:1.5rem">&#128194;</div>
+      <p style="font-size:.82rem;margin-top:.3rem">Clic o arrastra tu .CSV</p>
+    </div>
+    <div id="import-prev" style="display:none;margin-top:.8rem">
+      <p style="font-size:.78rem;font-weight:600" id="import-prev-t"></p>
+      <div class="tw" style="margin-top:.35rem;max-height:150px;overflow-y:auto">
+        <table><thead><tr><th>#</th><th>Tipo</th><th>Habilidad</th><th>Pregunta</th></tr></thead>
+        <tbody id="tb-prev"></tbody></table>
+      </div>
+    </div>
+    <div class="msg" id="import-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-import')">Cancelar</button>
+      <button class="btn btn-p" id="btn-import-ok" onclick="confirmarImport()" disabled>Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ficha biblioteca -->
+<div class="overlay" id="modal-ficha">
+  <div class="modal">
+    <h3 id="mf-t">Ficha del texto</h3>
+    <input type="hidden" id="mf-id"><input type="hidden" id="mf-ctrl-id">
+    <div class="fg"><label>T&#237;tulo</label><input type="text" id="mf-titulo"></div>
+    <div class="fr">
+      <div class="fg"><label>Autor</label><input type="text" id="mf-autor"></div>
+      <div class="fg"><label>A&#241;o</label><input type="text" id="mf-anio"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Fuente</label><input type="text" id="mf-fuente"></div>
+      <div class="fg"><label>G&#233;nero</label><select id="mf-genero"></select></div>
+    </div>
+    <div class="fg"><label>Dificultad</label>
+      <select id="mf-dificultad"><option>B&#225;sico</option><option selected>Intermedio</option><option>Avanzado</option></select>
+    </div>
+    <div class="fg"><label>Notas pedag&#243;gicas</label>
+      <textarea id="mf-notas" rows="3" placeholder="Temas, contexto, sugerencias&#8230;"></textarea>
+    </div>
+    <div class="msg" id="mf-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-ficha')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarFicha()">Guardar ficha</button>
+    </div>
+  </div>
+</div>
+
+<!-- Géneros configurables -->
+<div class="overlay" id="modal-generos">
+  <div class="modal">
+    <h3>&#9881; Configurar g&#233;neros literarios</h3>
+    <p style="font-size:.8rem;color:var(--sub);margin-bottom:.75rem">Un g&#233;nero por l&#237;nea.</p>
+    <textarea id="generos-txt" rows="8"></textarea>
+    <div class="msg" id="generos-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-generos')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarGeneros()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYE7qfOgh2PJeSaDLFGrGKmAGmFMFFOffUNx5LRcld5V-7p2QBOoBDoMlcdxfZh8nKVw/exec";
+
+/* ── ESTADO ── */
+let DB = { cursos:[], controles:[], preguntas:[], habilidades:[], generos:[], nivelesSIMCE:[] };
+let estadisticas = {};
+let bibData = [], bibFiltrada = [];
+let bancoData = [], bancoFiltrado = [];
+let ctrlPreg = null, csvData = [];
+let progMode = 'curso';
+let chartCurso=null, chartEst=null, chartRadarCurso=null, chartRadarEst=null;
+let lastProgData = null;
+let resData = [];
+let vCurso = 'linea', vEst = 'linea';
+let bancoModo = false; // true cuando se navega desde Preguntas
+
+/* ── LOGIN ── */
+async function doLogin() {
+  const pass = document.getElementById('inp-pass').value;
+  const msg  = document.getElementById('login-msg');
+  msg.className = 'msg';
+  try {
+    const r = await api({ accion:'loginAdmin', password:pass });
+    if (!r.ok) throw new Error(r.error || 'Contraseña incorrecta');
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    await init();
+  } catch(e) { msg.textContent = e.message; msg.className = 'msg err'; }
+}
+document.getElementById('inp-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function init() {
+  gl(true, 'Cargando datos…');
+  await Promise.all([ cargarTodo(), cargarDashboard() ]);
+  startWarmup();
+  gl(false);
+}
+
+function startWarmup() {
+  // El callback ya es async, no hay problema aquí
+  setInterval(() => {
+    fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({ accion:'ping' }) })
+      .catch(()=>{});
+  }, 4 * 60 * 1000);
+}
+
+/* ── ACCESIBILIDAD ── */
+function toggleHC() {
+  document.body.classList.toggle('hc');
+  localStorage.setItem('hc', document.body.classList.contains('hc') ? '1' : '0');
+}
+if (localStorage.getItem('hc') === '1') document.body.classList.add('hc');
+
+/* ── NAV ── */
+document.getElementById('nav').addEventListener('click', e => {
+  const item = e.target.closest('.ni');
+  if (!item) return;
+  goTo(item.dataset.sec);
+});
+
+function goTo(sec) {
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const navEl = document.querySelector(`[data-sec="${sec}"]`);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('sec-' + sec).classList.add('on');
+  if (sec === 'biblioteca') cargarBiblioteca();
+  if (sec === 'banco')      cargarBanco();
+  if (sec === 'resultados') cargarResultados();
+}
+
+/* ── CARGA ── */
+async function cargarTodo() {
+  const r = await api({ accion:'cargarTodo' });
+  if (!r.ok) return;
+  DB = {
+    cursos:      r.cursos     || [],
+    controles:   r.controles  || [],
+    preguntas:   r.preguntas  || [],
+    habilidades: r.habilidades|| [],
+    generos:     r.generos    || [],
+    nivelesSIMCE:r.nivelesSIMCE||[]
+  };
+  render();
+}
+
+async function cargarDashboard() {
+  const r = await api({ accion:'obtenerDashboard' });
+  if (!r.ok) return;
+
+  // Stats globales
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-n">${r.totalCursos}</div><div class="stat-lbl">Cursos</div></div>
+    <div class="stat-card"><div class="stat-n">${r.totalControles}</div><div class="stat-lbl">Controles</div></div>
+    <div class="stat-card"><div class="stat-n">${r.totalEstudiantes}</div><div class="stat-lbl">Estudiantes</div></div>
+    <div class="stat-card"><div class="stat-n">${r.activos.length}</div><div class="stat-lbl">Activos ahora</div></div>
+    <div class="stat-card"><div class="stat-n">${r.actividadReciente.length}</div><div class="stat-lbl">Resp. 24h</div></div>`;
+
+  // Activos
+  document.getElementById('dash-activos').innerHTML = r.activos.length
+    ? r.activos.map(c => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.42rem 0;border-bottom:1px solid var(--gris2)">
+        <div>
+          <div style="font-weight:600;font-size:.84rem">${c.nombre}
+            ${c.tipo==='simce' ? '<span class="badge badge-simce">SIMCE</span>' : ''}
+          </div>
+          <div style="font-size:.72rem;color:var(--sub)">${c.cursosNombres||'—'} · ${c.tiempoMinutos} min</div>
+        </div>
+        <label class="tgl" onclick="toggleCtrl('${c.id}')">
+          <div class="tgl-t on"><div class="tgl-k"></div></div>
+        </label>
+      </div>`).join('')
+    : '<p style="color:var(--sub);font-size:.82rem;padding:.4rem 0">Sin controles activos.</p>';
+
+  // Recientes
+  document.getElementById('dash-reciente').innerHTML = r.actividadReciente.length
+    ? r.actividadReciente.map(a => {
+        const pct = a.total ? Math.round(a.correctas/a.total*100) : 0;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:.38rem 0;border-bottom:1px solid var(--gris2);font-size:.78rem">
+          <div><strong>${a.apellido||''}, ${a.nombre}</strong>
+            <span style="color:var(--sub);margin-left:.35rem">${a.cursoNombre}</span>
+          </div>
+          <span class="${semCls(pct)}">${pct}%</span>
+        </div>`;
+      }).join('')
+    : '<p style="color:var(--sub);font-size:.82rem;padding:.4rem 0">Sin actividad reciente.</p>';
+
+  // Resumen cursos
+  document.getElementById('tb-resumen').innerHTML = r.resumenCursos.map(c => {
+    const habs = DB.habilidades.map(h => {
+      const v = c.habilidades[h];
+      return v != null ? `<td>${semTag(v)}</td>` : '<td style="color:#ccc">—</td>';
+    }).join('');
+    const g = c.global != null ? semTag(c.global) : '<span style="color:#ccc">Sin datos</span>';
+    return `<tr>
+      <td><strong>${c.nombre}</strong></td>
+      <td>${c.nControles}</td>
+      <td>${c.nEstudiantes}</td>
+      <td>${g}</td>${habs}
+    </tr>`;
+  }).join('');
+
+  // Alertas
+  if (r.alertas.length) {
+    document.getElementById('dash-alertas-card').style.display = 'block';
+    document.getElementById('dash-alertas').innerHTML = r.alertas.map(a => `
+      <div class="alert-item">
+        <span>⚠️</span>
+        <div>
+          <strong>${a.apellido}, ${a.nombre}</strong> — ${a.cursoNombre}
+          <span style="font-size:.72rem;color:var(--sub);margin-left:.35rem">${a.controlNombre}</span>
+        </div>
+        ${a.alertaBajo    ? `<span class="badge badge-alert" style="margin-left:auto">${a.pct}% logro</span>` : ''}
+        ${a.alertaPestana ? `<span class="badge badge-warn">${a.cambios} cambios pestaña</span>` : ''}
+      </div>`).join('');
+  }
+}
+
+async function refrescar() {
+  gl(true, 'Actualizando…');
+  await Promise.all([ cargarTodo(), cargarDashboard() ]);
+  gl(false);
+}
+
+/* ── RENDER GENERAL ── */
+function render() {
+  renderCursos();
+  renderControles();
+  poblarSelects();
+  poblarGenerosBib();
+}
+
+function semCls(pct){ return pct>=70?'sem-v':pct>=50?'sem-a':'sem-r'; }
+function semTag(pct){ const ic=pct>=70?'🟢':pct>=50?'🟡':'🔴'; return `<span class="${semCls(pct)}">${ic} ${pct}%</span>`; }
+function nivelSIMCE(pct){
+  const n = DB.nivelesSIMCE.find(x=>pct>=x.min&&pct<=x.max)||{label:'Inicial'};
+  const cls = {'Inicial':'nivel-inicial','Elemental':'nivel-elemental','Adecuado':'nivel-adecuado','Destacado':'nivel-destacado'}[n.label]||'nivel-inicial';
+  return `<span class="simce-nivel ${cls}">${n.label}</span>`;
+}
+
+/* ── CURSOS (solo lectura — lista fija) ── */
+function renderCursos() {
+  const tb = document.getElementById('tb-cursos');
+  // Los cursos son fijos (10 cursos), no se pueden crear/eliminar
+  tb.innerHTML = DB.cursos.map(c => {
+    const act = DB.controles.filter(ct => {
+      const a = ct.activo===true||ct.activo==='TRUE'||ct.activo==='true';
+      return a && String(ct.cursosNombres).split(',').map(s=>s.trim()).includes(c.nombre);
+    }).length;
+    return `
+    <tr class="curso-row" onclick="toggleEstudiantes('${esc(c.nombre)}')">
+      <td>
+        <span style="margin-right:.35rem;font-size:.78rem;color:var(--sub)" id="arr-${esc(c.nombre)}">&#9658;</span>
+        <strong>${c.nombre}</strong>
+      </td>
+      <td>${act>0?`<span class="badge badge-ok">${act} activo${act>1?'s':''}</span>`:'<span class="badge badge-off">Ninguno</span>'}</td>
+      <td id="nest-${esc(c.nombre)}"><span style="color:var(--sub)">—</span></td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-v btn-sm" onclick="abrirAgregarEst('${esc(c.nombre)}')">+ Alumno</button>
+      </td>
+    </tr>
+    <tbody class="est-sub" id="sub-${esc(c.nombre)}">
+      <tr><td colspan="4" style="padding:.5rem .8rem .5rem 2.2rem">
+        <span style="color:var(--sub);font-size:.78rem">Cargando&#8230;</span>
+      </td></tr>
+    </tbody>`;
+  }).join('');
+}
+
+async function toggleEstudiantes(cursoNombre) {
+  const sub = document.getElementById('sub-' + esc(cursoNombre));
+  const arr = document.getElementById('arr-' + esc(cursoNombre));
+  if (sub.classList.contains('open')) {
+    sub.classList.remove('open'); arr.innerHTML = '&#9658;'; return;
+  }
+  sub.classList.add('open'); arr.innerHTML = '&#9660;';
+  const r = await api({ accion:'listarEstudiantes', cursoNombre });
+  const ests = r.estudiantes || [];
+  document.getElementById('nest-' + esc(cursoNombre)).textContent = ests.length + ' est.';
+  if (!ests.length) {
+    sub.innerHTML = `<tr><td colspan="4" style="padding:.5rem .8rem .5rem 2.2rem;font-size:.78rem;color:var(--sub)">
+      Sin estudiantes. Usa "+ Alumno" para agregar o espera a que rindan un control.
+    </td></tr>`; return;
+  }
+  sub.innerHTML = ests.map(e => `
+    <tr>
+      <td style="padding-left:2.5rem">
+        ${e.implicito ? '&#128100;' : '&#128101;'}
+        <strong>${e.apellido}, ${e.nombre}</strong>
+        ${e.implicito ? '<span style="font-size:.65rem;color:var(--sub);margin-left:.3rem">(auto)</span>' : ''}
+      </td>
+      <td style="color:var(--sub);font-size:.76rem">${e.cursoNombre}</td>
+      <td><span class="badge badge-ok">${e.nControles} ctrl${e.nControles!==1?'s':''}</span></td>
+      <td>
+        <button class="btn btn-g btn-sm"
+          onclick="abrirEditarEst('${esc(e.id)}','${esc(e.nombre)}','${esc(e.apellido)}','${esc(e.cursoNombre)}')">
+          Editar
+        </button>
+        <button class="btn btn-d btn-sm" onclick="eliminarEstudiante('${esc(e.id)}','${esc(cursoNombre)}')">
+          &#10005;
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirAgregarEst(cursoNombre) {
+  document.getElementById('men-nombre').value = '';
+  document.getElementById('men-apellido').value = '';
+  const sc = document.getElementById('men-curso');
+  sc.innerHTML = DB.cursos.map(c =>
+    `<option value="${c.nombre}" ${c.nombre===cursoNombre?'selected':''}>${c.nombre}</option>`
+  ).join('');
+  const sct = document.getElementById('men-ctrl');
+  sct.innerHTML = '<option value="">— Ninguno —</option>' +
+    DB.controles.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+  document.getElementById('men-msg').className = 'msg';
+  abrir('modal-est-nuevo');
+}
+
+async function agregarEstudianteManual() {
+  const msg      = document.getElementById('men-msg');
+  const nombre   = document.getElementById('men-nombre').value.trim();
+  const apellido = document.getElementById('men-apellido').value.trim();
+  const cursoNombre = document.getElementById('men-curso').value;
+  const controlId   = document.getElementById('men-ctrl').value;
+  if (!nombre || !apellido || !cursoNombre) {
+    msg.textContent = 'Completa todos los campos.'; msg.className = 'msg err'; return;
+  }
+  const ctrl = DB.controles.find(c => c.id === controlId);
+  try {
+    const r = await api({ accion:'guardarEstudiante', nombre, apellido, cursoNombre });
+    if (!r.ok && !r.error.includes('ya existe')) throw new Error(r.error);
+    // El auto-registro ya ocurre en guardarEstudiante, no se requiere acción adicional
+    msg.textContent = '✓ Registrado correctamente.'; msg.className = 'msg ok';
+    setTimeout(() => cerrar('modal-est-nuevo'), 1100);
+  } catch(e) { msg.textContent = e.message; msg.className = 'msg err'; }
+}
+
+function abrirEditarEst(id, nombre, apellido, cursoNombre) {
+  document.getElementById('me-id').value       = id;
+  document.getElementById('me-orig-n').value   = nombre;
+  document.getElementById('me-orig-a').value   = apellido;
+  document.getElementById('me-orig-c').value   = cursoNombre;
+  document.getElementById('me-nombre').value   = nombre;
+  document.getElementById('me-apellido').value = apellido;
+  const sel = document.getElementById('me-curso');
+  sel.innerHTML = DB.cursos.map(c =>
+    `<option value="${c.nombre}" ${c.nombre===cursoNombre?'selected':''}>${c.nombre}</option>`
+  ).join('');
+  document.getElementById('me-t').textContent = `Editar: ${apellido}, ${nombre}`;
+  document.getElementById('me-msg').className = 'msg';
+  abrir('modal-est');
+}
+
+async function guardarEstudiante() {
+  const msg     = document.getElementById('me-msg');
+  const propagar = document.getElementById('me-propagar').checked;
+  const payload = {
+    accion:    'guardarEstudiante',
+    id:        document.getElementById('me-id').value,
+    nombre:    document.getElementById('me-nombre').value.trim(),
+    apellido:  document.getElementById('me-apellido').value.trim(),
+    cursoNombre: document.getElementById('me-curso').value,
+    nombreOrig:  document.getElementById('me-orig-n').value,
+    apellidoOrig: document.getElementById('me-orig-a').value,
+    cursoOrig:   document.getElementById('me-orig-c').value,
+    propagar
+  };
+  try {
+    const r = await api(payload);
+    if (!r.ok) throw new Error(r.error);
+    msg.textContent = '✓ Guardado correctamente.'; msg.className = 'msg ok';
+    setTimeout(() => cerrar('modal-est'), 1100);
+    await refrescar();
+  } catch(e) { msg.textContent = e.message; msg.className = 'msg err'; }
+}
+
+async function eliminarEstudiante(id, cursoNombre) {
+  if (!confirm('¿Eliminar este estudiante del registro?')) return;
+  await api({ accion:'eliminarEstudiante', id });
+  // Refrescar subtabla
+  const sub = document.getElementById('sub-' + esc(cursoNombre));
+  sub.classList.remove('open');
+  setTimeout(() => toggleEstudiantes(cursoNombre), 200);
+}
+
+/* ── CONTROLES ── */
+function renderControles() {
+  const tb = document.getElementById('tb-controles');
+  if (!DB.controles.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="color:var(--sub)">Sin controles.</td></tr>'; return;
+  }
+  tb.innerHTML = DB.controles.map(c => {
+    const activo = c.activo===true||c.activo==='TRUE'||c.activo==='true';
+    const nP     = DB.preguntas.filter(p => p.controlId === c.id).length;
+    const aleat  = (c.aleatorizarPreguntas===true||c.aleatorizarPreguntas==='TRUE')?'P':'' +
+                   (c.aleatorizarOpciones===true||c.aleatorizarOpciones==='TRUE')?'O':'';
+    const aleatTxt = [
+      (c.aleatorizarPreguntas===true||c.aleatorizarPreguntas==='TRUE') ? 'Preguntas':'',
+      (c.aleatorizarOpciones===true||c.aleatorizarOpciones==='TRUE')   ? 'Opciones' :''
+    ].filter(Boolean).join('+') || '—';
+    return `<tr>
+      <td><strong>${c.nombre}</strong>
+        ${c.tieneImagen?'<span style="font-size:.72rem;margin-left:.3rem">🖼</span>':''}
+      </td>
+      <td>${c.tipo==='simce'?'<span class="badge badge-simce">SIMCE</span>':'<span class="badge badge-sk">Lectura</span>'}</td>
+      <td style="font-size:.74rem">${c.cursosNombres||'—'}</td>
+      <td>${c.tiempoMinutos} min</td>
+      <td><span class="badge ${nP>0?'badge-ok':'badge-off'}">${nP}</span></td>
+      <td style="font-size:.74rem;color:var(--sub)">${aleatTxt}</td>
+      <td>
+        <label class="tgl" onclick="toggleCtrl('${c.id}')">
+          <div class="tgl-t ${activo?'on':''}"><div class="tgl-k"></div></div>
+          <span>${activo?'Activo':'Inactivo'}</span>
+        </label>
+      </td>
+      <td>
+        <button class="btn btn-g btn-sm" onclick="editarCtrl('${c.id}')">Editar</button>
+        <button class="btn btn-b btn-sm" onclick="irPreguntas('${c.id}')">Preguntas</button>
+        <button class="btn btn-d btn-sm" onclick="eliminarCtrl('${c.id}')">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function poblarSelects() {
+  // Selector controles (preguntas)
+  const sp = document.getElementById('sel-ctrl-preg'); const prevP = sp.value;
+  sp.innerHTML = '<option value="">— Elige —</option>' +
+    DB.controles.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  sp.value = prevP;
+  // Selector controles (resultados)
+  const sr = document.getElementById('sel-ctrl-res'); const prevR = sr.value;
+  sr.innerHTML = '<option value="">— Todos —</option>' +
+    DB.controles.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  sr.value = prevR;
+  // Selector cursos (resultados)
+  const scr = document.getElementById('sel-curso-res'); const prevCR = scr.value;
+  scr.innerHTML = '<option value="">— Todos —</option>' +
+    DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  scr.value = prevCR;
+  // Selector cursos (progresión)
+  const scp = document.getElementById('sel-curso-prog'); const prevCP = scp.value;
+  scp.innerHTML = '<option value="">— Curso —</option>' +
+    DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  scp.value = prevCP;
+}
+
+function abrirModalCtrl(id) {
+  document.getElementById('mct-id').value = id||'';
+  ['nombre','titulo','texto'].forEach(f => document.getElementById('mct-'+f).value = '');
+  document.getElementById('mct-tiempo').value  = 15;
+  document.getElementById('mct-forzar').value  = 'true';
+  document.getElementById('mct-tipo').value    = 'lectura';
+  document.getElementById('mct-umbral').value  = 2;
+  document.getElementById('mct-img-b64').value = '';
+  document.getElementById('mct-img-prev').style.display = 'none';
+  document.getElementById('mct-img-file').value = '';
+  document.getElementById('mct-aleat-pregs').checked = false;
+  document.getElementById('mct-aleat-ops').checked   = false;
+  document.getElementById('mct-msg').className = 'msg';
+  document.getElementById('mct-t').textContent = id ? 'Editar control' : 'Nuevo control';
+  const sel = document.getElementById('mct-cursos');
+  sel.innerHTML = DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  if (id) {
+    const c = DB.controles.find(x=>x.id===id);
+    if (c) {
+      document.getElementById('mct-nombre').value = c.nombre;
+      document.getElementById('mct-titulo').value = c.tituloLectura||'';
+      document.getElementById('mct-texto').value  = c.textoLectura ||'';
+      document.getElementById('mct-tiempo').value = c.tiempoMinutos;
+      document.getElementById('mct-tipo').value   = c.tipo||'lectura';
+      document.getElementById('mct-umbral').value = c.umbralPestana||2;
+      document.getElementById('mct-forzar').value =
+        (c.forzarEnvio===true||c.forzarEnvio==='TRUE'||c.forzarEnvio==='true')?'true':'false';
+      document.getElementById('mct-aleat-pregs').checked =
+        c.aleatorizarPreguntas===true||c.aleatorizarPreguntas==='TRUE';
+      document.getElementById('mct-aleat-ops').checked =
+        c.aleatorizarOpciones===true||c.aleatorizarOpciones==='TRUE';
+      const codes = String(c.cursosNombres).split(',').map(s=>s.trim());
+      Array.from(sel.options).forEach(o => o.selected = codes.includes(o.value));
+    }
+  }
+  abrir('modal-ctrl');
+}
+function editarCtrl(id) { abrirModalCtrl(id); }
+
+function previewImg(input) {
+  const f = input.files[0]; if (!f) return;
+  if (f.size > 600000) { alert('Imagen muy grande. Máx. ~500 KB.'); input.value=''; return; }
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('mct-img-b64').value = e.target.result;
+    const p = document.getElementById('mct-img-prev');
+    p.src = e.target.result; p.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+async function guardarCtrl() {
+  const id     = document.getElementById('mct-id').value;
+  const nombre = document.getElementById('mct-nombre').value.trim();
+  const sel    = document.getElementById('mct-cursos');
+  const cursos = Array.from(sel.selectedOptions).map(o=>o.value).join(',');
+  const msg    = document.getElementById('mct-msg');
+  if (!nombre) { msg.textContent='Escribe el nombre.'; msg.className='msg err'; return; }
+  if (!cursos) { msg.textContent='Selecciona al menos un curso.'; msg.className='msg err'; return; }
+  try {
+    const p = {
+      accion:        'guardarControl', nombre, cursosNombres: cursos,
+      tiempoMinutos: parseInt(document.getElementById('mct-tiempo').value),
+      forzarEnvio:   document.getElementById('mct-forzar').value === 'true',
+      tituloLectura: document.getElementById('mct-titulo').value.trim(),
+      textoLectura:  document.getElementById('mct-texto').value.trim(),
+      imagenBase64:  document.getElementById('mct-img-b64').value,
+      tipo:          document.getElementById('mct-tipo').value,
+      umbralPestana: parseInt(document.getElementById('mct-umbral').value)||2,
+      aleatorizarPreguntas: document.getElementById('mct-aleat-pregs').checked,
+      aleatorizarOpciones:  document.getElementById('mct-aleat-ops').checked
+    };
+    if (id) p.id = id;
+    const r = await api(p);
+    if (!r.ok) throw new Error(r.error);
+    cerrar('modal-ctrl'); await refrescar();
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+
+async function toggleCtrl(id) {
+  const c = DB.controles.find(x=>x.id===id);
+  if (c) { c.activo = !(c.activo===true||c.activo==='TRUE'||c.activo==='true'); renderControles(); }
+  await api({ accion:'toggleControl', id }); await cargarDashboard();
+}
+async function eliminarCtrl(id) {
+  if (!confirm('¿Eliminar este control y sus preguntas?')) return;
+  await api({ accion:'eliminarControl', id }); await refrescar();
+}
+
+/* ── PREGUNTAS ── */
+function irPreguntas(id) {
+  bancoModo = false;
+  goTo('preguntas');
+  document.getElementById('sel-ctrl-preg').value = id;
+  verPreguntas();
+}
+function irAlBanco() {
+  bancoModo = true;
+  const ctrlNombre = DB.controles.find(c=>c.id===ctrlPreg)?.nombre||'';
+  goTo('banco');
+  cargarBanco();
+  document.getElementById('banco-volver-wrap').style.display = 'block';
+  document.getElementById('banco-ctrl-hint').textContent = ctrlNombre ? `(para: ${ctrlNombre})` : '';
+}
+function volverDesBanco() {
+  bancoModo = false;
+  document.getElementById('banco-volver-wrap').style.display = 'none';
+  goTo('preguntas');
+}
+function verPreguntas() {
+  const id = document.getElementById('sel-ctrl-preg').value;
+  if (!id) { document.getElementById('area-pregs').style.display='none'; return; }
+  ctrlPreg = id;
+  document.getElementById('area-pregs').style.display = 'block';
+  renderPregs();
+}
+function renderPregs() {
+  const pregs = DB.preguntas
+    .filter(p=>p.controlId===ctrlPreg)
+    .sort((a,b)=>Number(a.orden)-Number(b.orden));
+  const cont = document.getElementById('lista-pregs');
+  if (!pregs.length) {
+    cont.innerHTML = '<p style="color:var(--sub);font-size:.84rem">Sin preguntas. Agrega la primera o búscala en el banco.</p>';
+    return;
+  }
+  cont.innerHTML = pregs.map((p,i) => `
+    <div class="pi">
+      <div class="pi-hdr">
+        <div>
+          <span class="badge badge-sk">${p.habilidad||''}</span>
+          <span class="badge ${p.tipo==='alternativa'?'badge-ok':'badge-off'}" style="margin-left:.25rem">
+            ${p.tipo==='alternativa'?'Alt.':'V/F'}
+          </span>
+          <div class="pi-txt" style="margin-top:.28rem">${i+1}. ${p.textoPregunta}</div>
+          ${p.tipo==='alternativa'
+            ? `<div style="font-size:.72rem;color:var(--sub);margin-top:.22rem">A:${p.opcionA} B:${p.opcionB} C:${p.opcionC} D:${p.opcionD} — <strong>✓${p.respuestaCorrecta}</strong></div>`
+            : `<div style="font-size:.72rem;color:var(--sub);margin-top:.22rem">✓ ${p.respuestaCorrecta==='V'?'Verdadero':'Falso'}</div>`}
+        </div>
+        <div class="pi-acts">
+          <button class="btn btn-g btn-sm" onclick="editarPreg('${p.id}')">Editar</button>
+          <button class="btn btn-d btn-sm" onclick="eliminarPreg('${p.id}')">&#10005;</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function abrirModalPreg() {
+  document.getElementById('mp-id').value = '';
+  document.getElementById('mp-tipo').value = 'alternativa';
+  document.getElementById('mp-hab').value  = DB.habilidades[0]||'';
+  document.getElementById('mp-dif').value  = 'Intermedio';
+  document.getElementById('mp-etiquetas').value = '';
+  document.getElementById('mp-texto').value = '';
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mp-'+k).value='');
+  document.getElementById('mp-calt').value = 'A';
+  document.getElementById('mp-cvf').value  = 'V';
+  document.getElementById('mp-banco').checked = false;
+  document.getElementById('mp-msg').className = 'msg';
+  document.getElementById('mp-t').textContent = 'Nueva pregunta';
+  updFormPreg(); abrir('modal-preg');
+}
+function editarPreg(id) {
+  const p = DB.preguntas.find(x=>x.id===id); if (!p) return;
+  document.getElementById('mp-id').value   = id;
+  document.getElementById('mp-tipo').value = p.tipo;
+  document.getElementById('mp-hab').value  = p.habilidad;
+  document.getElementById('mp-texto').value= p.textoPregunta;
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mp-'+k).value=p['opcion'+k.slice(2)]||'');
+  if(p.tipo==='alternativa')document.getElementById('mp-calt').value=p.respuestaCorrecta;
+  else document.getElementById('mp-cvf').value=p.respuestaCorrecta;
+  document.getElementById('mp-banco').checked = false;
+  document.getElementById('mp-t').textContent = 'Editar pregunta';
+  document.getElementById('mp-msg').className = 'msg';
+  updFormPreg(); abrir('modal-preg');
+}
+function updFormPreg() {
+  const t = document.getElementById('mp-tipo').value;
+  document.getElementById('fp-alt').style.display = t==='alternativa' ? '':'none';
+  document.getElementById('fp-vf').style.display  = t!=='alternativa' ? '':'none';
+}
+async function guardarPreg() {
+  const id    = document.getElementById('mp-id').value;
+  const tipo  = document.getElementById('mp-tipo').value;
+  const hab   = document.getElementById('mp-hab').value;
+  const texto = document.getElementById('mp-texto').value.trim();
+  const msg   = document.getElementById('mp-msg');
+  if (!texto) { msg.textContent='Escribe el enunciado.'; msg.className='msg err'; return; }
+  const correcta = tipo==='alternativa'
+    ? document.getElementById('mp-calt').value
+    : document.getElementById('mp-cvf').value;
+  const nExist = DB.preguntas.filter(p=>p.controlId===ctrlPreg).length;
+  const payload = {
+    accion:'guardarPregunta', controlId:ctrlPreg, tipo, habilidad:hab,
+    dificultad:document.getElementById('mp-dif').value,
+    etiquetas: document.getElementById('mp-etiquetas').value,
+    textoPregunta:texto, respuestaCorrecta:correcta,
+    orden: id ? undefined : nExist+1,
+    guardarEnBanco: document.getElementById('mp-banco').checked
+  };
+  if (tipo==='alternativa') {
+    payload.opcionA = document.getElementById('mp-opA').value.trim();
+    payload.opcionB = document.getElementById('mp-opB').value.trim();
+    payload.opcionC = document.getElementById('mp-opC').value.trim();
+    payload.opcionD = document.getElementById('mp-opD').value.trim();
+    if (!payload.opcionA||!payload.opcionB) {
+      msg.textContent='Escribe al menos A y B.'; msg.className='msg err'; return;
+    }
+  }
+  if (id) payload.id = id;
+  try {
+    const r = await api(payload);
+    if (!r.ok) throw new Error(r.error);
+    if (id) {
+      const i = DB.preguntas.findIndex(p=>p.id===id);
+      if (i>=0) DB.preguntas[i] = { ...DB.preguntas[i], ...payload, id };
+    } else {
+      DB.preguntas.push({ ...payload, id: r.id||'tmp'+Date.now() });
+    }
+    cerrar('modal-preg'); renderPregs(); renderControles();
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+async function eliminarPreg(id) {
+  if (!confirm('¿Eliminar esta pregunta?')) return;
+  await api({ accion:'eliminarPregunta', id });
+  DB.preguntas = DB.preguntas.filter(p=>p.id!==id);
+  renderPregs(); renderControles();
+}
+
+/* ── BANCO DE PREGUNTAS ── */
+async function cargarBanco() {
+  const r = await api({ accion:'listarBanco' });
+  bancoData = r.preguntas || [];
+  filtrarBanco();
+}
+function filtrarBanco() {
+  const search = (document.getElementById('banco-search').value||'').toLowerCase();
+  const hab    = document.getElementById('banco-hab').value;
+  const dif    = document.getElementById('banco-dif').value;
+  const tipo   = document.getElementById('banco-tipo').value;
+  bancoFiltrado = bancoData.filter(q => {
+    const txt = String(q.textoPregunta||'').toLowerCase();
+    return (!search || txt.includes(search)) &&
+           (!hab    || q.habilidad === hab) &&
+           (!dif    || q.dificultad === dif) &&
+           (!tipo   || q.tipo === tipo);
+  });
+  document.getElementById('banco-count').textContent =
+    `${bancoFiltrado.length} de ${bancoData.length} preguntas`;
+  renderBanco();
+}
+function renderBanco() {
+  const grid  = document.getElementById('banco-grid');
+  const empty = document.getElementById('banco-empty');
+  if (!bancoFiltrado.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  const colores = {
+    'Comprensión global':                             '#00447a',
+    'Localizar información explícita':                '#27ae60',
+    'Inferir e interpretar información implícita':    '#e67e22',
+    'Reflexionar sobre el contenido y forma del texto':'#8e44ad'
+  };
+  grid.innerHTML = bancoFiltrado.map(q => {
+    const color = colores[q.habilidad] || '#888';
+    const pct   = q.pctAcierto;
+    const pctTag = pct != null ? semTag(pct) : '<span style="color:#ccc">Sin datos</span>';
+    const uso   = q.vecesUsada > 0
+      ? `<span class="badge badge-ok">${q.vecesUsada}× usada</span>`
+      : '<span class="badge badge-off">Sin usar</span>';
+    return `<div class="banco-item">
+      <div class="banco-stripe" style="background:${color}"></div>
+      <div class="banco-body">
+        <div class="banco-preg">${q.textoPregunta}</div>
+        <div class="banco-meta">
+          <span class="badge badge-sk">${q.habilidad||''}</span>
+          <span class="badge badge-off">${q.tipo==='alternativa'?'Alt.':'V/F'}</span>
+          <span class="badge" style="background:#f0f0f0;color:#555">${q.dificultad||''}</span>
+          ${q.etiquetas ? `<span style="font-size:.68rem;color:var(--sub)">${q.etiquetas}</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;margin-top:.32rem">
+          ${uso}
+          <span style="font-size:.72rem;color:var(--sub)">Acierto: ${pctTag}</span>
+          ${pct!=null?`<div class="banco-pct-bar"><div class="banco-pct-fill" style="width:${pct}%;background:${pct>=70?'var(--ok)':pct>=50?'var(--amarillo)':'var(--rojo)'}"></div></div>`:''}
+        </div>
+      </div>
+      <div class="banco-acts">
+        ${bancoModo && ctrlPreg
+          ? `<button class="btn btn-v btn-sm" onclick="usarDesdeBanco('${q.id}')">Usar &#8593;</button>`
+          : ''}
+        <button class="btn btn-g btn-sm" onclick="editarEnBancoModal('${q.id}')">Editar</button>
+        <button class="btn btn-d btn-sm" onclick="eliminarBanco('${q.id}')">&#10005;</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function usarDesdeBanco(bancoId) {
+  if (!ctrlPreg) { alert('Vuelve a Preguntas y selecciona un control primero.'); return; }
+  const r = await api({ accion:'agregarDesdeBanco', bancoId, controlId:ctrlPreg });
+  if (!r.ok) { alert('Error: '+r.error); return; }
+  await cargarTodo();
+  alert('✓ Pregunta agregada al control.');
+}
+
+function abrirModalNuevaBanco() {
+  document.getElementById('mbp-id').value = '';
+  ['tipo-txt','etiquetas'].forEach(k => {
+    const el = document.getElementById('mbp-'+k.replace('-','_')||'mbp-'+k);
+    if(el) el.value='';
+  });
+  document.getElementById('mbp-tipo-txt').value = '';
+  document.getElementById('mbp-etiquetas').value = '';
+  document.getElementById('mbp-tipo').value = 'alternativa';
+  document.getElementById('mbp-hab').value  = DB.habilidades[0]||'';
+  document.getElementById('mbp-dif').value  = 'Intermedio';
+  document.getElementById('mbp-texto').value = '';
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mbp-'+k).value='');
+  document.getElementById('mbp-calt').value = 'A';
+  document.getElementById('mbp-cvf').value  = 'V';
+  document.getElementById('mbp-msg').className = 'msg';
+  document.getElementById('mbp-t').textContent = 'Nueva pregunta al banco';
+  updFormBanco(); abrir('modal-banco-preg');
+}
+function editarEnBancoModal(id) {
+  const q = bancoData.find(x=>x.id===id); if (!q) return;
+  document.getElementById('mbp-id').value        = id;
+  document.getElementById('mbp-tipo').value      = q.tipo;
+  document.getElementById('mbp-hab').value       = q.habilidad;
+  document.getElementById('mbp-dif').value       = q.dificultad||'Intermedio';
+  document.getElementById('mbp-tipo-txt').value  = q.tipoTexto||'';
+  document.getElementById('mbp-etiquetas').value = q.etiquetas||'';
+  document.getElementById('mbp-texto').value     = q.textoPregunta;
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mbp-'+k).value=q['opcion'+k.slice(2)]||'');
+  if(q.tipo==='alternativa')document.getElementById('mbp-calt').value=q.respuestaCorrecta;
+  else document.getElementById('mbp-cvf').value=q.respuestaCorrecta;
+  document.getElementById('mbp-t').textContent  = 'Editar pregunta del banco';
+  document.getElementById('mbp-msg').className  = 'msg';
+  updFormBanco(); abrir('modal-banco-preg');
+}
+function updFormBanco() {
+  const t = document.getElementById('mbp-tipo').value;
+  document.getElementById('fbp-alt').style.display = t==='alternativa'?'':'none';
+  document.getElementById('fbp-vf').style.display  = t!=='alternativa'?'':'none';
+}
+async function guardarEnBanco() {
+  const id    = document.getElementById('mbp-id').value;
+  const tipo  = document.getElementById('mbp-tipo').value;
+  const texto = document.getElementById('mbp-texto').value.trim();
+  const msg   = document.getElementById('mbp-msg');
+  if (!texto) { msg.textContent='Escribe el enunciado.'; msg.className='msg err'; return; }
+  const correcta = tipo==='alternativa'
+    ? document.getElementById('mbp-calt').value
+    : document.getElementById('mbp-cvf').value;
+  const payload = {
+    tipo, habilidad:document.getElementById('mbp-hab').value,
+    dificultad:document.getElementById('mbp-dif').value,
+    tipoTexto: document.getElementById('mbp-tipo-txt').value,
+    etiquetas: document.getElementById('mbp-etiquetas').value,
+    textoPregunta:texto, respuestaCorrecta:correcta,
+    opcionA:document.getElementById('mbp-opA').value.trim(),
+    opcionB:document.getElementById('mbp-opB').value.trim(),
+    opcionC:document.getElementById('mbp-opC').value.trim(),
+    opcionD:document.getElementById('mbp-opD').value.trim()
+  };
+  try {
+    const accion = id ? 'editarEnBanco' : 'guardarEnBanco';
+    if (id) payload.id = id;
+    payload.accion = accion;
+    const r = await api(payload);
+    if (!r.ok) throw new Error(r.error);
+    msg.textContent = '✓ Guardado en el banco.'; msg.className = 'msg ok';
+    await cargarBanco();
+    setTimeout(() => cerrar('modal-banco-preg'), 1100);
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+async function eliminarBanco(id) {
+  if (!confirm('¿Eliminar del banco?')) return;
+  await api({ accion:'eliminarDelBanco', id });
+  bancoData = bancoData.filter(q=>q.id!==id);
+  filtrarBanco();
+}
+
+/* ── IMPORT CSV ── */
+function abrirModalImport() {
+  document.getElementById('import-prev').style.display = 'none';
+  document.getElementById('f-csv').value = '';
+  document.getElementById('import-msg').className = 'msg';
+  document.getElementById('btn-import-ok').disabled = true;
+  csvData = []; abrir('modal-import');
+}
+function dlPlantilla() {
+  const csv = 'tipo,habilidad,textoPregunta,opcionA,opcionB,opcionC,opcionD,respuestaCorrecta\n'+
+    'alternativa,Comprensión global,"¿Cuál es el tema central?","La amistad","La guerra","El amor","La naturaleza",A\n'+
+    'verdadero_falso,Localizar información explícita,"El protagonista se llama Pedro",,,,,V';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'plantilla_preguntas.csv'; a.click();
+}
+function parsearCSV(input) {
+  const f = input.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l=>l.trim());
+    const headers = pLine(lines[0]);
+    csvData = [];
+    for (let i=1; i<lines.length; i++) {
+      const vals = pLine(lines[i]); const obj = {};
+      headers.forEach((h,j) => obj[h.trim()]=(vals[j]||'').trim());
+      if (obj.textoPregunta) csvData.push(obj);
+    }
+    document.getElementById('import-prev').style.display = 'block';
+    document.getElementById('import-prev-t').textContent = `${csvData.length} preguntas detectadas`;
+    document.getElementById('tb-prev').innerHTML = csvData.map((p,i)=>
+      `<tr><td>${i+1}</td><td>${p.tipo}</td><td style="font-size:.7rem">${p.habilidad}</td>
+       <td>${(p.textoPregunta||'').substring(0,50)}…</td></tr>`
+    ).join('');
+    document.getElementById('btn-import-ok').disabled = csvData.length === 0;
+  };
+  reader.readAsText(f, 'UTF-8');
+}
+function pLine(l){
+  const r=[]; let c='', q=false;
+  for(let i=0;i<l.length;i++){
+    if(l[i]==='"')q=!q;
+    else if(l[i]===','&&!q){r.push(c);c='';}
+    else c+=l[i];
+  }
+  r.push(c); return r;
+}
+async function confirmarImport() {
+  const msg = document.getElementById('import-msg');
+  try {
+    const r = await api({ accion:'importarPreguntas', controlId:ctrlPreg, preguntas:csvData });
+    if (!r.ok) throw new Error(r.error);
+    msg.textContent = `✓ ${r.importadas} preguntas importadas.`; msg.className = 'msg ok';
+    document.getElementById('btn-import-ok').disabled = true;
+    await cargarTodo(); setTimeout(()=>cerrar('modal-import'), 1200);
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+
+/* ── BIBLIOTECA ── */
+function poblarGenerosBib() {
+  const g = DB.generos;
+  ['bib-genero','mf-genero'].forEach(id => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const prev = sel.value;
+    const base = id==='bib-genero'?'<option value="">Todos</option>':'';
+    sel.innerHTML = base + g.map(x=>`<option value="${x}">${x}</option>`).join('');
+    if (prev) sel.value = prev;
+  });
+}
+async function cargarBiblioteca() {
+  const r = await api({ accion:'listarBiblioteca' });
+  bibData = r.fichas || []; filtrarBib();
+}
+function filtrarBib() {
+  const search   = (document.getElementById('bib-search').value||'').toLowerCase();
+  const genero   = document.getElementById('bib-genero').value;
+  const dificult = document.getElementById('bib-dificultad').value;
+  bibFiltrada = bibData.filter(f => {
+    const txt = (f.titulo+f.autor+(f.notas||'')).toLowerCase();
+    return (!search||txt.includes(search)) &&
+           (!genero||f.genero===genero) &&
+           (!dificult||f.dificultad===dificult);
+  });
+  renderBib();
+}
+function renderBib() {
+  const grid  = document.getElementById('bib-grid');
+  const empty = document.getElementById('bib-empty');
+  if (!bibFiltrada.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = bibFiltrada.map(f => {
+    const res = f.resultadoGlobal!=null ? semTag(f.resultadoGlobal) : 'Sin datos';
+    return `<div class="card" style="padding:0;overflow:hidden">
+      <div style="background:var(--azul);color:#fff;padding:.78rem .95rem">
+        <div style="font-family:'Lora',serif;font-size:.92rem;font-weight:600">
+          ${f.titulo||f.tituloLectura||'Sin título'}
+        </div>
+        <div style="font-size:.7rem;opacity:.7;margin-top:.2rem">
+          ${f.autor||'—'}${f.anio?' · '+f.anio:''}
+        </div>
+      </div>
+      <div style="padding:.82rem .95rem">
+        ${f.genero?`<span class="badge badge-sk">${f.genero}</span>`:''}
+        ${f.dificultad?`<span class="badge badge-off" style="margin-left:.2rem">${f.dificultad}</span>`:''}
+        ${f.notas?`<p style="font-size:.75rem;color:var(--sub);margin-top:.45rem">${f.notas.substring(0,100)}${f.notas.length>100?'…':''}</p>`:''}
+        <div style="font-size:.72rem;color:var(--sub);margin-top:.45rem">
+          Usado en: <strong>${f.controlNombre}</strong>
+        </div>
+      </div>
+      <div style="padding:.55rem .95rem;border-top:1px solid var(--gris2);display:flex;gap:.35rem;flex-wrap:wrap;align-items:center">
+        <span style="font-size:.74rem;font-weight:600;margin-right:auto">Resultado: ${res}</span>
+        <button class="btn btn-g btn-sm" onclick="abrirFicha('${f.id}','${esc(f.controlId)}')">Editar</button>
+        <button class="btn btn-p btn-sm" onclick="usarTexto('${esc(f.controlId)}')">Usar texto</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function abrirFicha(id, controlId) {
+  const f = bibData.find(x=>x.id===id)||{};
+  document.getElementById('mf-id').value        = id;
+  document.getElementById('mf-ctrl-id').value   = controlId;
+  document.getElementById('mf-titulo').value     = f.titulo||f.tituloLectura||'';
+  document.getElementById('mf-autor').value      = f.autor||'';
+  document.getElementById('mf-anio').value       = f.anio||'';
+  document.getElementById('mf-fuente').value     = f.fuente||'';
+  document.getElementById('mf-genero').value     = f.genero||'';
+  document.getElementById('mf-dificultad').value = f.dificultad||'Intermedio';
+  document.getElementById('mf-notas').value      = f.notas||'';
+  document.getElementById('mf-msg').className    = 'msg';
+  document.getElementById('mf-t').textContent    = 'Ficha: '+(f.titulo||f.tituloLectura||'Texto');
+  abrir('modal-ficha');
+}
+async function guardarFicha() {
+  const msg = document.getElementById('mf-msg');
+  const payload = {
+    accion:'guardarFicha',
+    id:         document.getElementById('mf-id').value,
+    controlId:  document.getElementById('mf-ctrl-id').value,
+    titulo:     document.getElementById('mf-titulo').value.trim(),
+    autor:      document.getElementById('mf-autor').value.trim(),
+    anio:       document.getElementById('mf-anio').value.trim(),
+    fuente:     document.getElementById('mf-fuente').value.trim(),
+    genero:     document.getElementById('mf-genero').value,
+    dificultad: document.getElementById('mf-dificultad').value,
+    notas:      document.getElementById('mf-notas').value.trim()
+  };
+  try {
+    const r = await api(payload); if (!r.ok) throw new Error(r.error);
+    msg.textContent = '✓ Ficha guardada.'; msg.className = 'msg ok';
+    await cargarBiblioteca(); setTimeout(()=>cerrar('modal-ficha'), 1200);
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+function usarTexto(controlId) {
+  const c = DB.controles.find(x=>x.id===controlId);
+  if (!c) { alert('Control no encontrado.'); return; }
+  abrirModalCtrl();
+  setTimeout(() => {
+    document.getElementById('mct-titulo').value = c.tituloLectura||'';
+    document.getElementById('mct-texto').value  = c.textoLectura ||'';
+    document.getElementById('mct-t').textContent = 'Nuevo control (texto pre-cargado)';
+  }, 100);
+  goTo('controles');
+}
+function abrirModalGeneros() {
+  document.getElementById('generos-txt').value = DB.generos.join('\n');
+  document.getElementById('generos-msg').className = 'msg';
+  abrir('modal-generos');
+}
+async function guardarGeneros() {
+  const generos = document.getElementById('generos-txt').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const msg = document.getElementById('generos-msg');
+  try {
+    const r = await api({ accion:'guardarGeneros', generos });
+    if (!r.ok) throw new Error(r.error);
+    DB.generos = generos; poblarGenerosBib();
+    msg.textContent = '✓ Géneros guardados.'; msg.className = 'msg ok';
+    setTimeout(()=>cerrar('modal-generos'), 1000);
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+
+/* ── RESULTADOS ── */
+async function cargarResultados() {
+  const ctrlId      = document.getElementById('sel-ctrl-res').value;
+  const cursoNombre = document.getElementById('sel-curso-res').value;
+  const tipoControl = document.getElementById('sel-tipo-res').value;
+  const area        = document.getElementById('res-area');
+  const empty       = document.getElementById('res-empty');
+  area.innerHTML = '<div class="loading-inline">Cargando&#8230;</div>';
+  area.style.display = 'block'; empty.style.display = 'none';
+  try {
+    const [rRes, rEst] = await Promise.all([
+      api({ accion:'obtenerResultados', controlId:ctrlId, cursoNombre, tipoControl }),
+      api({ accion:'obtenerEstadisticas' })
+    ]);
+    estadisticas = rEst;
+    resData = rRes.resultados || [];
+    if (!ctrlId && !cursoNombre && !tipoControl) {
+      renderResumenGeneral(resData, rEst);
+    } else {
+      renderDetalleResultados(resData, rEst, ctrlId, cursoNombre);
+    }
+  } catch(e) { area.innerHTML=`<p style="color:var(--rojo)">Error: ${e.message}</p>`; }
+}
+
+function renderResumenGeneral(rows, est) {
+  const area = document.getElementById('res-area');
+  if (!rows.length) { area.innerHTML='<p style="color:var(--sub)">Sin datos.</p>'; return; }
+  const nEst  = Object.keys(est.porEstudiante||{}).length;
+  const nCtrl = Object.keys(est.porControl||{}).length;
+  const prom  = rows.length ? Math.round(rows.filter(r=>r.esCorrecta==='CORRECTO').length/rows.length*100) : 0;
+  const hab = {};
+  rows.forEach(r=>{if(!hab[r.habilidad])hab[r.habilidad]={c:0,t:0};hab[r.habilidad].t++;if(r.esCorrecta==='CORRECTO')hab[r.habilidad].c++;});
+  area.innerHTML = `
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n">${nEst}</div><div class="stat-lbl">Estudiantes</div></div>
+      <div class="stat-card"><div class="stat-n">${nCtrl}</div><div class="stat-lbl">Controles con datos</div></div>
+      <div class="stat-card"><div class="stat-n">${semTag(prom)}</div><div class="stat-lbl">Promedio global</div></div>
+      <div class="stat-card"><div class="stat-n">${rows.length}</div><div class="stat-lbl">Respuestas totales</div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Promedio por habilidad (todos los controles)</div>
+      ${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`
+        <div style="margin-bottom:.6rem">
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.2rem">
+            <span>${h}</span>${semTag(p)}
+          </div>
+          <div style="height:7px;background:var(--gris2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${p}%;background:var(--azul);border-radius:3px"></div>
+          </div>
+        </div>`;}).join('')}
+    </div>`;
+}
+
+function renderDetalleResultados(rows, est, ctrlId, cursoNombre) {
+  const area = document.getElementById('res-area');
+  if (!rows.length) { area.innerHTML='<p style="color:var(--sub)">Sin resultados.</p>'; return; }
+
+  const esSIMCE   = rows[0] && (rows[0].tipoControl||'lectura') === 'simce';
+  const nRindieron = ctrlId && est.porControl && est.porControl[ctrlId]
+    ? est.porControl[ctrlId].estudiantes : '—';
+  const umbral = 2;
+
+  const alumnos = {};
+  rows.forEach(r=>{
+    const k=r.nombre+'|'+r.apellido+'|'+r.cursoNombre;
+    if(!alumnos[k])alumnos[k]={nombre:r.nombre,apellido:r.apellido,cursoNombre:r.cursoNombre,controlNombre:r.controlNombre,c:0,t:0,tiempo:r.tiempoSegundos,cambios:0};
+    alumnos[k].t++;if(r.esCorrecta==='CORRECTO')alumnos[k].c++;
+    const c=parseInt(r.cambiosPestana||0);if(c>alumnos[k].cambios)alumnos[k].cambios=c;
+  });
+  const alArr = Object.values(alumnos);
+  const prom  = alArr.length ? Math.round(alArr.reduce((s,a)=>s+(a.c/a.t*100),0)/alArr.length) : 0;
+  const hayAlertas = alArr.some(a=>a.cambios>umbral);
+
+  const hab = {};
+  rows.forEach(r=>{if(!hab[r.habilidad])hab[r.habilidad]={c:0,t:0};hab[r.habilidad].t++;if(r.esCorrecta==='CORRECTO')hab[r.habilidad].c++;});
+
+  area.innerHTML = `
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n">${nRindieron}</div><div class="stat-lbl">Estudiantes rindieron</div></div>
+      <div class="stat-card"><div class="stat-n">${esSIMCE?nivelSIMCE(prom):semTag(prom)}</div><div class="stat-lbl">Promedio</div></div>
+      <div class="stat-card"><div class="stat-n">${rows.length}</div><div class="stat-lbl">Respuestas</div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">
+        <span>Por habilidad</span>
+        <div class="view-tog">
+          <button class="active" onclick="setResView('barras',this)">Barras</button>
+          <button onclick="setResView('tabla-hab',this)">Tabla</button>
+        </div>
+      </div>
+      <div id="res-barras">
+        ${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`
+          <div style="margin-bottom:.6rem">
+            <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.2rem">
+              <span>${h}</span>${esSIMCE?nivelSIMCE(p):semTag(p)}
+            </div>
+            <div style="height:7px;background:var(--gris2);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${p}%;background:var(--azul);border-radius:3px"></div>
+            </div>
+          </div>`;}).join('')}
+      </div>
+      <div id="res-tabla-hab" style="display:none">
+        <table><thead><tr>
+          <th>Habilidad</th><th>Correctas</th><th>Total</th><th>%</th>
+          ${esSIMCE?'<th>Nivel SIMCE</th>':''}
+        </tr></thead>
+        <tbody>
+          ${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`
+            <tr><td>${h}</td><td>${v.c}</td><td>${v.t}</td>
+            <td>${semTag(p)}</td>${esSIMCE?`<td>${nivelSIMCE(p)}</td>`:''}</tr>`;}).join('')}
+        </tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">Detalle por estudiante</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Alumno</th><th>Curso</th><th>Correctas</th><th>Total</th>
+          <th>${esSIMCE?'Nivel':'Logro'}</th>
+          <th>Controles rendidos</th><th>Tiempo</th>
+          ${hayAlertas?'<th>&#9888; Pesta&#241;a</th>':''}
+        </tr></thead>
+        <tbody>
+          ${alArr.map(a=>{
+            const pct=Math.round(a.c/a.t*100);
+            const k=a.nombre+'|'+a.apellido+'|'+a.cursoNombre;
+            const nCtrl=(est.porEstudiante||{})[k]||0;
+            const seg=parseInt(a.tiempo)||0;
+            const t=seg?`${Math.floor(seg/60)}m ${seg%60}s`:'—';
+            const alertCell = a.cambios>umbral
+              ? `<td><span class="badge badge-alert">&#9888; ${a.cambios}</span></td>`
+              : hayAlertas?'<td>—</td>':'';
+            return`<tr>
+              <td><strong>${a.apellido}, ${a.nombre}</strong></td>
+              <td>${a.cursoNombre}</td><td>${a.c}</td><td>${a.t}</td>
+              <td>${esSIMCE?nivelSIMCE(pct):semTag(pct)}</td>
+              <td><span class="badge badge-ok">${nCtrl}</span></td>
+              <td>${t}</td>${alertCell}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+function setResView(id, btn) {
+  const card = btn.closest('.card');
+  ['barras','tabla-hab'].forEach(k=>{const el=card.querySelector('#res-'+k);if(el)el.style.display='none';});
+  const t = card.querySelector('#res-'+id); if(t) t.style.display='';
+  card.querySelectorAll('.view-tog button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function exportarExcel() {
+  if (!resData.length) { alert('Carga resultados primero.'); return; }
+  const headers = ['Fecha','Nombre','Apellido','Curso','Control','Tipo Control',
+    'Pregunta','Habilidad','Tipo Pregunta','Respuesta Estudiante','Respuesta Correcta',
+    'Resultado','Tiempo (s)','Cambios Pestaña'];
+  const rows = resData.map(r=>[
+    r.timestamp,r.nombre,r.apellido,r.cursoNombre,r.controlNombre,r.tipoControl||'lectura',
+    r.preguntaTexto,r.habilidad,r.tipoRespuesta,r.respuestaEstudiante,r.respuestaCorrecta,
+    r.esCorrecta,r.tiempoSegundos,r.cambiosPestana||0
+  ]);
+  const csv = [headers,...rows].map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download = `resultados_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+/* ── PROGRESIÓN ── */
+function toggleProg(modo) {
+  progMode = modo;
+  document.getElementById('tog-curso').classList.toggle('active', modo==='curso');
+  document.getElementById('tog-est').classList.toggle('active', modo==='est');
+  document.getElementById('sel-est-prog').style.display = modo==='est'?'':'none';
+  document.getElementById('vista-curso').style.display  = modo==='curso'?'':'none';
+  document.getElementById('vista-est').style.display    = modo==='est'?'':'none';
+  cargarProgresion();
+}
+
+async function onCursoProgChange() {
+  // Limpiar y repoblar selector de estudiantes con solo los del curso
+  const cursoNombre = document.getElementById('sel-curso-prog').value;
+  const sel = document.getElementById('sel-est-prog');
+  sel.innerHTML = '<option value="">— Estudiante —</option>';
+  if (cursoNombre && progMode === 'est') {
+    const r = await api({ accion:'obtenerProgresion', cursoNombre });
+    if (r.ok && r.estudiantesCurso) {
+      sel.innerHTML = '<option value="">— Estudiante —</option>' +
+        r.estudiantesCurso.map(e =>
+          `<option value="${e.value}">${e.display}</option>`
+        ).join('');
+    }
+  }
+  cargarProgresion();
+}
+
+async function cargarProgresion() {
+  const cursoNombre = document.getElementById('sel-curso-prog').value;
+  const empty = document.getElementById('prog-empty');
+  if (!cursoNombre) { empty.style.display='block'; return; }
+  empty.style.display = 'none';
+
+  if (progMode === 'curso') {
+    await progCurso(cursoNombre);
+  } else {
+    const est = document.getElementById('sel-est-prog').value;
+    if (est) await progEst(cursoNombre, est);
+    else {
+      // Solo poblar el selector si aún no está llenado
+      const sel = document.getElementById('sel-est-prog');
+      if (sel.options.length <= 1) await onCursoProgChange();
+    }
+  }
+}
+
+async function progCurso(cursoNombre) {
+  const r = await api({ accion:'obtenerProgresion', cursoNombre });
+  if (!r.ok || !r.progresion.length) {
+    document.getElementById('prog-empty').textContent = 'Sin datos para este curso.';
+    document.getElementById('prog-empty').style.display = 'block'; return;
+  }
+  lastProgData = { type:'curso', data:r.progresion, cursoNombre };
+  renderProgCurso(r.progresion, cursoNombre);
+}
+
+async function renderProgCurso(prog, cursoNombre) {
+  const meta   = parseInt(document.getElementById('meta-pct').value)||60;
+  const labels = prog.map(p=>p.controlNombre);
+  const colors = ['#00447a','#c0392b','#27ae60','#e67e22'];
+
+  if (vCurso === 'linea') {
+    const datasets = DB.habilidades.map((h,i)=>({
+      label:h, data:prog.map(p=>p.habilidades[h]||0),
+      borderColor:colors[i%colors.length], backgroundColor:colors[i%colors.length]+'20',
+      tension:.3, fill:false, pointRadius:5, borderWidth:2
+    }));
+    datasets.push({label:'Global',data:prog.map(p=>p.global),borderColor:'#2980b9',backgroundColor:'transparent',borderDash:[5,5],tension:.3,fill:false,pointRadius:4,borderWidth:2});
+    datasets.push({label:`Meta (${meta}%)`,data:prog.map(()=>meta),borderColor:'#83b81a',backgroundColor:'transparent',borderDash:[3,3],pointRadius:0,borderWidth:1.5});
+    if (chartCurso) chartCurso.destroy();
+    const ctx = document.getElementById('chart-curso').getContext('2d');
+    chartCurso = new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#f0f0f0'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  } else if (vCurso === 'radar') {
+    // Radar: último control
+    const ult = prog[prog.length-1];
+    const rdData = DB.habilidades.map(h=>ult.habilidades[h]||0);
+    if (chartRadarCurso) chartRadarCurso.destroy();
+    const ctx = document.getElementById('chart-radar-curso').getContext('2d');
+    chartRadarCurso = new Chart(ctx,{type:'radar',data:{labels:DB.habilidades,datasets:[
+      {label:ult.controlNombre,data:rdData,backgroundColor:'rgba(0,68,122,.2)',borderColor:'#00447a',pointBackgroundColor:'#00447a',borderWidth:2},
+      {label:`Meta (${meta}%)`,data:DB.habilidades.map(()=>meta),backgroundColor:'rgba(131,184,26,.1)',borderColor:'#83b81a',borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+    ]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{size:9}}}},plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+  } else if (vCurso === 'calor') {
+    // Mapa de calor: estudiantes × habilidades
+    document.getElementById('heatmap-curso').innerHTML = '<div class="loading-inline">Cargando mapa de calor…</div>';
+    const rEst = await api({ accion:'obtenerResultados', cursoNombre });
+    buildHeatmap(rEst.resultados||[], 'heatmap-curso');
+  } else if (vCurso === 'boleta') {
+    buildBoleta('boleta-curso', cursoNombre);
+  } else if (vCurso === 'tabla') {
+    document.getElementById('vc-tabla').innerHTML = `
+      <table><thead><tr><th>Control</th>
+        ${DB.habilidades.map(h=>`<th style="font-size:.65rem">${h.substring(0,18)}…</th>`).join('')}
+        <th>Global</th>
+      </tr></thead>
+      <tbody>${prog.map(p=>`<tr><td>${p.controlNombre}</td>
+        ${DB.habilidades.map(h=>`<td>${semTag(p.habilidades[h]||0)}</td>`).join('')}
+        <td>${semTag(p.global)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  // Participación
+  const ctrlStats = estadisticas.porCurso && estadisticas.porCurso[cursoNombre];
+  if (ctrlStats) {
+    const items = prog.map(p=>({nombre:p.controlNombre, n:ctrlStats[p.controlId]||0}));
+    const maxN  = Math.max(...items.map(i=>i.n),1);
+    document.getElementById('participacion-curso').innerHTML = items.map(i=>`
+      <div class="rank-item">
+        <span style="min-width:180px;font-size:.82rem;font-weight:500">${i.nombre}</span>
+        <div class="rank-bar-w"><div class="rank-bar">
+          <div class="rank-bar-f" style="width:${i.n/maxN*100}%"></div>
+        </div></div>
+        <span style="font-size:.82rem;font-weight:600;min-width:80px;text-align:right">
+          ${i.n} estudiantes
+        </span>
+      </div>`).join('');
+  }
+}
+
+async function buildHeatmap(rows, containerId) {
+  const porEst = {};
+  rows.forEach(r=>{
+    const k=r.nombre+'|'+r.apellido;
+    if(!porEst[k])porEst[k]={nombre:r.nombre,apellido:r.apellido,habs:{}};
+    if(!porEst[k].habs[r.habilidad])porEst[k].habs[r.habilidad]={c:0,t:0};
+    porEst[k].habs[r.habilidad].t++;
+    if(r.esCorrecta==='CORRECTO')porEst[k].habs[r.habilidad].c++;
+  });
+  const ests = Object.values(porEst).sort((a,b)=>a.apellido.localeCompare(b.apellido));
+  if (!ests.length) { document.getElementById(containerId).innerHTML='<p style="color:var(--sub)">Sin datos.</p>'; return; }
+
+  const habsCortas = DB.habilidades.map(h=>h.split(' ').slice(0,2).join(' ')+'…');
+  let html = '<div class="heatmap"><table><thead><tr><th>Estudiante</th>';
+  habsCortas.forEach((h,i)=>html+=`<th title="${DB.habilidades[i]}">${h}</th>`);
+  html += '<th>Global</th></tr></thead><tbody>';
+  ests.forEach(e=>{
+    html += `<tr><td style="white-space:nowrap">${e.apellido}, ${e.nombre}</td>`;
+    let tc=0,tt=0;
+    DB.habilidades.forEach(h=>{
+      const v=e.habs[h];
+      if(v){const p=Math.round(v.c/v.t*100);tc+=v.c;tt+=v.t;const cls=p>=70?'hm-v':p>=50?'hm-a':'hm-r';html+=`<td class="${cls}">${p}%</td>`;}
+      else html+='<td class="hm-nil">—</td>';
+    });
+    const g=tt?Math.round(tc/tt*100):null;
+    html += g!=null?`<td class="${g>=70?'hm-v':g>=50?'hm-a':'hm-r'}">${g}%</td>`:'<td class="hm-nil">—</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  document.getElementById(containerId).innerHTML = html;
+}
+
+async function buildBoleta(containerId, cursoNombre) {
+  const rEst = await api({ accion:'obtenerResultados', cursoNombre });
+  const rows  = rEst.resultados||[];
+  const porEst = {};
+  rows.forEach(r=>{
+    const k=r.nombre+'|'+r.apellido;
+    if(!porEst[k])porEst[k]={nombre:r.nombre,apellido:r.apellido,habs:{},tc:0,tt:0};
+    if(!porEst[k].habs[r.habilidad])porEst[k].habs[r.habilidad]={c:0,t:0};
+    porEst[k].habs[r.habilidad].t++;porEst[k].tt++;
+    if(r.esCorrecta==='CORRECTO'){porEst[k].habs[r.habilidad].c++;porEst[k].tc++;}
+  });
+  const ests = Object.values(porEst).sort((a,b)=>a.apellido.localeCompare(b.apellido));
+  document.getElementById(containerId).innerHTML = ests.map(e=>{
+    const g=e.tt?Math.round(e.tc/e.tt*100):0;
+    return`<div class="boleta-card">
+      <div class="boleta-nombre">${e.apellido}, ${e.nombre}</div>
+      ${DB.habilidades.map(h=>{
+        const v=e.habs[h];const p=v?Math.round(v.c/v.t*100):null;
+        return`<div class="boleta-hab">
+          <span>${h.split(' ').slice(0,3).join(' ')}</span>
+          <span class="${p!=null?semCls(p):'sem-a'}">${p!=null?p+'%':'—'}</span>
+        </div>`;
+      }).join('')}
+      <div class="boleta-global">${semTag(g)}</div>
+    </div>`;
+  }).join('');
+}
+
+async function progEst(cursoNombre, nombreCompleto) {
+  const r = await api({ accion:'obtenerProgresion', cursoNombre, nombreCompleto });
+  if (!r.ok||!r.progresion.length) {
+    document.getElementById('ficha-alumno').innerHTML='<p style="color:var(--sub)">Sin datos para este estudiante.</p>'; return;
+  }
+  lastProgData = { type:'est', data:r, cursoNombre, nombreCompleto };
+  const prog = r.progresion; const comp = r.comparativa||{};
+  const [nombre,apellido] = nombreCompleto.split('|');
+  const key   = nombre+'|'+apellido+'|'+cursoNombre;
+  const nCtrl = (estadisticas.porEstudiante||{})[key]||prog.length;
+  const prom  = Math.round(prog.reduce((s,p)=>s+p.global,0)/prog.length);
+  const ult   = prog[prog.length-1];
+
+  // Ficha
+  document.getElementById('ficha-alumno').innerHTML = `
+    <div class="alumno-ficha">
+      <div class="alumno-hdr">
+        <div class="alumno-av">${apellido[0]}${nombre[0]}</div>
+        <div class="alumno-inf">
+          <h3>${apellido}, ${nombre}</h3>
+          <p>${cursoNombre} · ${nCtrl} control${nCtrl!==1?'es':''} rendido${nCtrl!==1?'s':''}</p>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-family:'Lora',serif;font-size:2rem;color:var(--azul);line-height:1">${prom}%</div>
+          <div style="font-size:.7rem;color:var(--sub)">Promedio</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem">
+        <div class="stat-card"><div class="stat-n">${nCtrl}</div><div class="stat-lbl">Controles</div></div>
+        <div class="stat-card"><div class="stat-n">${ult.global}%</div><div class="stat-lbl">Último</div></div>
+        <div class="stat-card"><div class="stat-n">${prom}%</div><div class="stat-lbl">Promedio</div></div>
+      </div>
+    </div>`;
+
+  // Gráfico evolución
+  const meta = parseInt(document.getElementById('meta-pct').value)||60;
+  const labels = prog.map(p=>p.controlNombre);
+
+  if (vEst === 'linea') {
+    const dsEst  = {label:'Estudiante',data:prog.map(p=>p.global),borderColor:'#00447a',backgroundColor:'rgba(0,68,122,.15)',tension:.3,fill:true,pointRadius:6,borderWidth:2.5};
+    const dsCurso= {label:'Prom. curso',data:prog.map(p=>comp[p.controlId]||null),borderColor:'#e67e22',backgroundColor:'transparent',borderDash:[5,4],tension:.3,fill:false,pointRadius:4,borderWidth:2};
+    const dsMeta = {label:`Meta (${meta}%)`,data:prog.map(()=>meta),borderColor:'#83b81a',backgroundColor:'transparent',borderDash:[3,3],pointRadius:0,borderWidth:1.5};
+    if (chartEst) chartEst.destroy();
+    const ctx = document.getElementById('chart-est').getContext('2d');
+    chartEst = new Chart(ctx,{type:'line',data:{labels,datasets:[dsEst,dsCurso,dsMeta]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#f0f0f0'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  } else if (vEst === 'radar') {
+    const rdData = DB.habilidades.map(h=>ult.habilidades[h]||0);
+    const rdComp = DB.habilidades.map(h=>{
+      const cVal = comp[ult.controlId]; return cVal||0;
+    });
+    if (chartRadarEst) chartRadarEst.destroy();
+    const ctx = document.getElementById('chart-radar-est').getContext('2d');
+    chartRadarEst = new Chart(ctx,{type:'radar',data:{labels:DB.habilidades,datasets:[
+      {label:`${apellido}, ${nombre}`,data:rdData,backgroundColor:'rgba(0,68,122,.2)',borderColor:'#00447a',pointBackgroundColor:'#00447a',borderWidth:2},
+      {label:'Prom. curso',data:rdComp,backgroundColor:'rgba(230,126,34,.1)',borderColor:'#e67e22',borderDash:[4,4],pointRadius:3,borderWidth:1.5}
+    ]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{size:9}}}},plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+  } else {
+    document.getElementById('ve-tabla').innerHTML = `
+      <table><thead><tr><th>Control</th><th>Estudiante</th><th>Promedio curso</th></tr></thead>
+      <tbody>${prog.map(p=>`<tr><td>${p.controlNombre}</td><td>${semTag(p.global)}</td><td>${comp[p.controlId]!=null?semTag(comp[p.controlId]):'—'}</td></tr>`).join('')}</tbody>
+      </table>`;
+  }
+
+  // Semáforo habilidades
+  const antHabs = prog.length>=2 ? prog[prog.length-2].habilidades : {};
+  document.getElementById('hab-grid-est').innerHTML = DB.habilidades.map(h=>{
+    const v = ult.habilidades[h]||0;
+    const prev = antHabs[h];
+    const sem = v>=70?'sem-v':v>=50?'sem-a':'sem-r';
+    let trend = '';
+    if (prev !== undefined) {
+      const d = v-prev;
+      trend = d>0 ? `<span class="hab-trend trend-u">▲ +${d}% vs anterior</span>`
+                  : d<0 ? `<span class="hab-trend trend-d">▼ ${d}% vs anterior</span>`
+                        : `<span class="hab-trend trend-e">= Sin cambio</span>`;
+    }
+    return `<div class="hab-card ${sem}">
+      <div class="hab-name">${h}</div>
+      <div class="hab-pct">${v}%</div>
+      ${trend}
+    </div>`;
+  }).join('');
+
+  // Detalle por habilidad en el tiempo
+  const detalle = document.getElementById('detalle-habs-est');
+  detalle.innerHTML = DB.habilidades.map(h=>{
+    const series = prog.map(p=>({ ctrl:p.controlNombre, val:p.habilidades[h]||0 }));
+    const trend = series.length>=2
+      ? series[series.length-1].val - series[series.length-2].val : 0;
+    return `<div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.28rem">
+        <span style="font-weight:600">${h}</span>
+        <span class="${trend>0?'sem-v':trend<0?'sem-r':'sem-a'}">${trend>0?'+':''}${trend}% tendencia</span>
+      </div>
+      <div style="display:flex;gap:.3rem;align-items:flex-end;height:32px">
+        ${series.map(s=>{const pct=s.val;return`<div title="${s.ctrl}: ${pct}%" style="flex:1;background:${pct>=70?'var(--ok)':pct>=50?'var(--amarillo)':'var(--rojo)'};height:${Math.max(pct/100*32,4)}px;border-radius:2px 2px 0 0;transition:height .4s"></div>`;}).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setVCurso(v, btn) {
+  vCurso = v;
+  ['linea','radar','calor','boleta','tabla'].forEach(x=>{
+    document.getElementById('vc-'+x).style.display = x===v?'':'none';
+  });
+  document.getElementById('tog-vcurso').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if (lastProgData && lastProgData.type==='curso')
+    renderProgCurso(lastProgData.data, lastProgData.cursoNombre);
+}
+function setVEst(v, btn) {
+  vEst = v;
+  ['linea','radar','tabla'].forEach(x=>{
+    document.getElementById('ve-'+x).style.display = x===v?'':'none';
+  });
+  document.getElementById('tog-vest').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if (lastProgData && lastProgData.type==='est')
+    progEst(lastProgData.cursoNombre, lastProgData.nombreCompleto);
+}
+function rehacerGraficos() {
+  if (!lastProgData) return;
+  if (lastProgData.type==='curso') renderProgCurso(lastProgData.data, lastProgData.cursoNombre);
+  else progEst(lastProgData.cursoNombre, lastProgData.nombreCompleto);
+}
+
+/* ── MODALES HELPERS ── */
+function abrir(id)  { document.getElementById(id).classList.add('open'); }
+function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
+});
+
+/* ── LOADING ── */
+function gl(on, txt='Cargando…') {
+  document.getElementById('gl-load').classList.toggle('on', on);
+  document.getElementById('gl-txt').textContent = txt;
+}
+
+/* ── API ── */
+async function api(payload) {
+  const r = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify(payload) });
+  return r.json();
+}
+
+function esc(s) {
+  return String(s).replace(/['"&<>]/g, c => ({
+    "'":"&#39;",'"':"&quot;",'&':"&amp;",'<':"&lt;",'>':"&gt;"
+  }[c]));
+}
+</script>
+</body>
+</html>
